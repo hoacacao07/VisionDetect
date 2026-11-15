@@ -1,0 +1,423 @@
+{
+  "target": "Raspberry Pi 5 / 64-bit Raspberry Pi OS",
+  "files": [
+    {
+      "path": "app.py",
+      "source": "app.py",
+      "sha256": "9b4d443e3fa6698ddbdb39b04e8f722546158e0451a3854d64845487739797c9"
+    },
+    {
+      "path": "config/cameras/pi-cv.json",
+      "source": "config/cameras/pi-cv.json",
+      "sha256": "6b6ec680f682bb13b7e338d2ef58b3a18a4d752c00a46bee5faa2fc0ca6aa1fd"
+    },
+    {
+      "path": "config/cameras/robot.json",
+      "source": "config/cameras/robot.json",
+      "sha256": "fed70aeb71cd29a73b92f16663124a0bc8676e74c78b83ff342c8ac61ce1f432"
+    },
+    {
+      "path": "config/delivery_hardware.json",
+      "source": "config/delivery_hardware.json",
+      "sha256": "c417760ad5a823c63383ff8cba9dee2b0a48f849062d02de6a61e80358b899a4"
+    },
+    {
+      "path": "config/delivery_map.json",
+      "source": "config/delivery_map.json",
+      "sha256": "d00d20c9a811dafc82130a8594edb1c2a1da40f91f6d5dcc93379aff4cbf9218"
+    },
+    {
+      "path": "config/detection_prompts.json",
+      "source": "config/detection_prompts.json",
+      "sha256": "94c82188d5c691cfc316e651407d84b41a45e371e7b5e20f1097eac3debe130b"
+    },
+    {
+      "path": "config/hardware.json",
+      "source": "config/hardware.json",
+      "sha256": "69103c1cda09edc8e0093402511578937049c3fd26134cbb0062e2815f14ebc5"
+    },
+    {
+      "path": "config/object_navigation.json",
+      "source": "config/object_navigation.json",
+      "sha256": "ca144c09ea91607ff2ceb26551dcd4e5628d61441c00dbb428fff551499062e2"
+    },
+    {
+      "path": "config/outdoor_objects.json",
+      "source": "config/outdoor_objects.json",
+      "sha256": "b7cc6c96560d4bd3156618b5a89499e9a44c1076e7c7779172ef338802b44d49"
+    },
+    {
+      "path": "config/README.md",
+      "source": "config/README.md",
+      "sha256": "330b798b86290fe7baaaf5f194731db4af297d2c627ed88c515fc2c2de3f7705"
+    },
+    {
+      "path": "config/robot_navigation.json",
+      "source": "config/robot_navigation.json",
+      "sha256": "5709441c4739382b3cb6a16c44967f0ddb190a67419dec2b10b5563ee70c9f69"
+    },
+    {
+      "path": "config/settings.schema.json",
+      "source": "config/settings.schema.json",
+      "sha256": "a04885beb9f33d6435dd840c5b4418419d1fb743949eb4d03552778e15e557cb"
+    },
+    {
+      "path": "delivery_robot.py",
+      "source": "delivery_robot.py",
+      "sha256": "df1b7d0dc72f8e846cd2c9023d7f3eb73165faf2c2ec227edc944057a6434363"
+    },
+    {
+      "path": "docs/CODE_SOURCES.md",
+      "source": "docs/CODE_SOURCES.md",
+      "sha256": "c9d677f37261e320708ae935b1f3fd293d189ae1f3f8229d928c924f28ff056e"
+    },
+    {
+      "path": "docs/CODE_WALKTHROUGH.md",
+      "source": "docs/CODE_WALKTHROUGH.md",
+      "sha256": "fc29f096ac0b5744a4fc1fa1eaa148fd29c6622ecb0032297107ad8fcbf93580"
+    },
+    {
+      "path": "docs/DELIVERY_APP.md",
+      "source": "docs/DELIVERY_APP.md",
+      "sha256": "02fbdb7d660b5bc481226ad9bb1e9e1bd76a4038944907f720a1c97f40094910"
+    },
+    {
+      "path": "docs/DELIVERY_VALIDATION.md",
+      "source": "docs/DELIVERY_VALIDATION.md",
+      "sha256": "441ecb9b756fe85001db8847a0a87fa539eeb6e55b66479e99d6dbaa590a02b3"
+    },
+    {
+      "path": "docs/DISTANCE_GUIDE.md",
+      "source": "docs/DISTANCE_GUIDE.md",
+      "sha256": "943c874226f322e1d138d295787f2ef954e732d9d5a1816b861496cabf973724"
+    },
+    {
+      "path": "docs/EDITING_GUIDE.md",
+      "source": "docs/EDITING_GUIDE.md",
+      "sha256": "93dec0ff407eb51dc9606a751f3f0213f898d102b871a77ef5fe819a6729d050"
+    },
+    {
+      "path": "docs/HARDWARE_HANDOFF.md",
+      "source": "docs/HARDWARE_HANDOFF.md",
+      "sha256": "2b5de7eb6c3957299026081f4b08b4dd75610294f440be1ea76cebddee9ddc85"
+    },
+    {
+      "path": "docs/MOTION_AND_NAVIGATION.md",
+      "source": "docs/MOTION_AND_NAVIGATION.md",
+      "sha256": "9a066575ccb4416431c6248e60fe62ef6d4841ae4fbbab42ddca51d07fabb07a"
+    },
+    {
+      "path": "docs/OUTDOOR_OBJECTS.md",
+      "source": "docs/OUTDOOR_OBJECTS.md",
+      "sha256": "4dfe2f2548e31ae79c0d0cb5e7bb785b6133d7843f87eda5f1a53dc30424749d"
+    },
+    {
+      "path": "docs/SOURCE_CREDITS.md",
+      "source": "docs/SOURCE_CREDITS.md",
+      "sha256": "eb095a4be43856c5d97f151eb366120e485d688c977182dcf2a539a1c472edd5"
+    },
+    {
+      "path": "docs/THIRD_PARTY_SOFTWARE.md",
+      "source": "docs/THIRD_PARTY_SOFTWARE.md",
+      "sha256": "855b1b4db80c0d0ff6fdbc5b7d3185c277bb43a8f15f6eac26a4aa84f12bf0e7"
+    },
+    {
+      "path": "firmware/esp32_robot/include/photo_calibration.h",
+      "source": "firmware/esp32_robot/include/photo_calibration.h",
+      "sha256": "550d59a6b167b43d472cad0560d1d6ef9c27de9f768f15c04b5a0ed468316111"
+    },
+    {
+      "path": "firmware/esp32_robot/include/photo_feedback.h",
+      "source": "firmware/esp32_robot/include/photo_feedback.h",
+      "sha256": "e55360a3b231c29c22079a3d3536691e8fbbb29e5a052a36f93cb7deb5343e75"
+    },
+    {
+      "path": "firmware/esp32_robot/include/pins.h",
+      "source": "firmware/esp32_robot/include/pins.h",
+      "sha256": "e9dfd1f1285618152b8343290d45eaa24989aa8fdebe5ccd74fadc115886abf6"
+    },
+    {
+      "path": "firmware/esp32_robot/include/robot_config.h",
+      "source": "firmware/esp32_robot/include/robot_config.h",
+      "sha256": "29191085b1ba5e73b5647f766559c15bda0696bd5c2d80cc5087458292c28309"
+    },
+    {
+      "path": "LICENSE",
+      "source": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "path": "models/outdoor_detector_small.pt",
+      "source": "models/outdoor_detector_small.pt",
+      "sha256": "a97f3ad9312ec816f053ac923f042919536e682cbf8db1b0f64e44e910a983c9"
+    },
+    {
+      "path": "models/README.md",
+      "source": "models/README.md",
+      "sha256": "b015bb6e65d7ef2c788e2ad7e4a58c39104b9d6ad4230c0c91eaea4366d3c05a"
+    },
+    {
+      "path": "pi/requirements.txt",
+      "source": "pi/requirements.txt",
+      "sha256": "a4da36a92b81c11dff67a15a22882de4ebf3c8006da69d9126447f1368436701"
+    },
+    {
+      "path": "pi/setup.sh",
+      "source": "pi/setup.sh",
+      "sha256": "af98e286fe22837a6daff3ef7ea59eff87b28e1fefd2899f1ffdcb31cefac2f3"
+    },
+    {
+      "path": "pi/start_cv.sh",
+      "source": "pi/start_cv.sh",
+      "sha256": "8ed22f08b2f5e0ea34ed3b763ccf5050b09fab7caa48c849e87121bb58f47f4d"
+    },
+    {
+      "path": "pi/start_delivery.sh",
+      "source": "pi/start_delivery.sh",
+      "sha256": "7e134cc0ea4d265420db9982cb70bbe271573809ecd9e2f3bb631f9431d0d570"
+    },
+    {
+      "path": "pi/test_camera.sh",
+      "source": "pi/test_camera.sh",
+      "sha256": "8bab7b95d959907f2937fc577a61f7dc482052bc4c4718ea1e2029ef04854ec7"
+    },
+    {
+      "path": "requirements.txt",
+      "source": "requirements.txt",
+      "sha256": "f9a147ab69fc4aa5e5e4a5ed355d8b5f18894e94aa5ddc6d9c2dcc548b5a5281"
+    },
+    {
+      "path": "robot.py",
+      "source": "robot.py",
+      "sha256": "006630e7082d3bd0d6dd4d2fd1f6d6aa5023910871d9482a82bf53ed0a09e69a"
+    },
+    {
+      "path": "scripts/bench_straight.py",
+      "source": "scripts/bench_straight.py",
+      "sha256": "654339f8fe886214339963172dd6cc3f6ffcfc2a34724bb5028c7e52f3f948a3"
+    },
+    {
+      "path": "scripts/bench_vision_pi.py",
+      "source": "scripts/bench_vision_pi.py",
+      "sha256": "d04556ee0ae1824619724c52f329f9744321a8c85a71d62e818cdc4f79a9957d"
+    },
+    {
+      "path": "scripts/eval_vision.py",
+      "source": "scripts/eval_vision.py",
+      "sha256": "abaacb41205b262226821fc016f3c549397bec004cc3f8c8fcde56a7959a88ba"
+    },
+    {
+      "path": "scripts/vision_ground_truth_template.csv",
+      "source": "scripts/vision_ground_truth_template.csv",
+      "sha256": "f52fdb71e5d08a999c6899a3ea34ceb0e21030f05effab581e62f32338d3c176"
+    },
+    {
+      "path": "src/vision_detection/__init__.py",
+      "source": "src/vision_detection/__init__.py",
+      "sha256": "3fe7b7452c3543644c4f2242b6203efa5039a5b7ce9c4b688ec85b230b1c17e8"
+    },
+    {
+      "path": "src/vision_detection/camera.py",
+      "source": "src/vision_detection/camera.py",
+      "sha256": "01b9969f50b256cd94790c1874fa80314a8cd56f5ec0b064ba0c95169b83796a"
+    },
+    {
+      "path": "src/vision_detection/camera_health.py",
+      "source": "src/vision_detection/camera_health.py",
+      "sha256": "a7a39020c62e8cba74474dd8a1abbdf247c26dd27de350769e535059ccf076fe"
+    },
+    {
+      "path": "src/vision_detection/camera_model.py",
+      "source": "src/vision_detection/camera_model.py",
+      "sha256": "c89afcb5405f969bea5923ed3d450dbc611526fed49658b42d57f06cb1c42dd8"
+    },
+    {
+      "path": "src/vision_detection/detection_continuity.py",
+      "source": "src/vision_detection/detection_continuity.py",
+      "sha256": "67814eabaeae504e2ff762155099a120e6085a8a8fb41ec9bb73b7fc57f02f2d"
+    },
+    {
+      "path": "src/vision_detection/detector.py",
+      "source": "src/vision_detection/detector.py",
+      "sha256": "17839d6d0869701f59b4ba9f4ed7bedd6b428c58bfb9cfe5f4c18e82e3074d7e"
+    },
+    {
+      "path": "src/vision_detection/display.py",
+      "source": "src/vision_detection/display.py",
+      "sha256": "311503a88050e3e463e2a2b53328c1ca069588282a7baeab2473da9adf28b6cc"
+    },
+    {
+      "path": "src/vision_detection/distance.py",
+      "source": "src/vision_detection/distance.py",
+      "sha256": "fbc887fa73ebe1eb0eaa6f50d77eb7e9525205dd2e282ab7255a20b2f0d21629"
+    },
+    {
+      "path": "src/vision_detection/ego_motion.py",
+      "source": "src/vision_detection/ego_motion.py",
+      "sha256": "fe8dc5d31aa54e1c708157cd27fd4b2c18117cd9b6f58b2ca281edee87abe7fd"
+    },
+    {
+      "path": "src/vision_detection/esp32_link.py",
+      "source": "src/vision_detection/esp32_link.py",
+      "sha256": "3c8d76b4429d6497ece92451a6e3b57299f79b94bdf26c0c427104dece233651"
+    },
+    {
+      "path": "src/vision_detection/firmware_constants.py",
+      "source": "src/vision_detection/firmware_constants.py",
+      "sha256": "9f1ea6e093f9f97b730d3f230b4ca33b6d3fcd7b3c85552f5a21fa542f42d3cf"
+    },
+    {
+      "path": "src/vision_detection/hardware_profile.py",
+      "source": "src/vision_detection/hardware_profile.py",
+      "sha256": "09320f2eccf81c0921d90ce3b65ccfa28ac2a7684cb222a451cbbdac267bb443"
+    },
+    {
+      "path": "src/vision_detection/longitudinal_control.py",
+      "source": "src/vision_detection/longitudinal_control.py",
+      "sha256": "c3dde8250e2c1278276f3623e343211d781ab7c3f669d98eec2c92180cf2ad15"
+    },
+    {
+      "path": "src/vision_detection/mission_api.py",
+      "source": "src/vision_detection/mission_api.py",
+      "sha256": "ed041693ee2c0931f5a6613697c0698fedd7c4f5be85b1d60ff55282a75c8f4b"
+    },
+    {
+      "path": "src/vision_detection/motion.py",
+      "source": "src/vision_detection/motion.py",
+      "sha256": "042bb3576b5885ddc16025a4423f17587412e0cff6cf09a1039ba95b6cba1680"
+    },
+    {
+      "path": "src/vision_detection/motion_limits.py",
+      "source": "src/vision_detection/motion_limits.py",
+      "sha256": "028d40685cf1ba0e8a5a16401c851a6a93d63b9da92739be462aa6c497953aaf"
+    },
+    {
+      "path": "src/vision_detection/motion_watch.py",
+      "source": "src/vision_detection/motion_watch.py",
+      "sha256": "f0de25397fd714afa09595f90f486ef644517d57d09473f28ead6a7eec81d76e"
+    },
+    {
+      "path": "src/vision_detection/navigation_vision.py",
+      "source": "src/vision_detection/navigation_vision.py",
+      "sha256": "3996f9f2e4d69db5424d72de6592d6f1e20b1a4b04c1f94459e15d0a0d9aab34"
+    },
+    {
+      "path": "src/vision_detection/object_library.py",
+      "source": "src/vision_detection/object_library.py",
+      "sha256": "ea2c7581f1d4918458b55e901e7b57757ae3a96124e7b118cb46d3e148706d46"
+    },
+    {
+      "path": "src/vision_detection/object_navigation.py",
+      "source": "src/vision_detection/object_navigation.py",
+      "sha256": "0f236c67a05877827e2bae8b4e4e918004766987d8d3d17a67d67ad3b51695a6"
+    },
+    {
+      "path": "src/vision_detection/perception_fusion.py",
+      "source": "src/vision_detection/perception_fusion.py",
+      "sha256": "dbcaf9478f505641d83b00f2b5982b303918fa0e265ae71bfaf03a388c16532a"
+    },
+    {
+      "path": "src/vision_detection/physical_delivery.py",
+      "source": "src/vision_detection/physical_delivery.py",
+      "sha256": "d4efcd0efbfc6973394a3f764d368f89af8fdc325f5e8cd6c645fb9da59eaf6a"
+    },
+    {
+      "path": "src/vision_detection/prompt_library.py",
+      "source": "src/vision_detection/prompt_library.py",
+      "sha256": "cfe8b7e7cce30b70978ae72218c21ca54540bd14ecad5a70467ff7acb4dea8f4"
+    },
+    {
+      "path": "src/vision_detection/range_policy.py",
+      "source": "src/vision_detection/range_policy.py",
+      "sha256": "5c470a2bd3b816b323390efcd732509ef479b025ce73227e94ab8cdee098e6d9"
+    },
+    {
+      "path": "src/vision_detection/robot_config.py",
+      "source": "src/vision_detection/robot_config.py",
+      "sha256": "0f1a8d8d7bf652fb9590ccf37dd6ff230eb1db16cc65932d740ffcd6363c533f"
+    },
+    {
+      "path": "src/vision_detection/robot_control.py",
+      "source": "src/vision_detection/robot_control.py",
+      "sha256": "01d99d2283371d81adee3785cf64a2c173df4fe5cd62d4263ee87d59fcfbcd49"
+    },
+    {
+      "path": "src/vision_detection/robot_runtime.py",
+      "source": "src/vision_detection/robot_runtime.py",
+      "sha256": "75340c7e6cb29659771fd67422d672bd1a6d2c8ae81a04737c041fa0b180b240"
+    },
+    {
+      "path": "src/vision_detection/route_navigation.py",
+      "source": "src/vision_detection/route_navigation.py",
+      "sha256": "b8982ce1e50f43e8fc1f4802633e551202cd0a1839c77da125b8b49019222ef2"
+    },
+    {
+      "path": "src/vision_detection/runtime.py",
+      "source": "src/vision_detection/runtime.py",
+      "sha256": "b4c17e5f64c1e4ba1c87f05a8db6d1f60cd979950eefd9c68e7896e5eab67e84"
+    },
+    {
+      "path": "src/vision_detection/server.py",
+      "source": "src/vision_detection/server.py",
+      "sha256": "e1edf24fed30e59a14ac428b12f363d2420e1f7ce4e770d3c4ae7f92d3868792"
+    },
+    {
+      "path": "src/vision_detection/settings.py",
+      "source": "src/vision_detection/settings.py",
+      "sha256": "493ff434cfcc614de3b83994b36800863ee091b8d72113b818ec37a68cca0b19"
+    },
+    {
+      "path": "src/vision_detection/side_person.py",
+      "source": "src/vision_detection/side_person.py",
+      "sha256": "0d1f7d304d13bd4258f78a2b0d42d6a036385aad3a9529c76c2bfee6f170b931"
+    },
+    {
+      "path": "src/vision_detection/sim7600_gnss.py",
+      "source": "src/vision_detection/sim7600_gnss.py",
+      "sha256": "97d5f2bb391cd7cc2c9dc23b1099176e8fd84928dca4cf1743e1eb2f2f9d98eb"
+    },
+    {
+      "path": "src/vision_detection/skid_steer.py",
+      "source": "src/vision_detection/skid_steer.py",
+      "sha256": "fd1fefdbdfc3e76ce61ea7c49fd75e7b56f697414b0ec001d7f3df29db635c87"
+    },
+    {
+      "path": "src/vision_detection/tracking.py",
+      "source": "src/vision_detection/tracking.py",
+      "sha256": "f993598813a3106d18d0dff75eaf0d4b02a521393ef34f196a73c0144c901e83"
+    },
+    {
+      "path": "tools/calibrate_camera.py",
+      "source": "tools/calibrate_camera.py",
+      "sha256": "90862ee3d77b8f1f8d2c2dd90fa6f90aacc8183fab90d0f9df4218057b01be79"
+    },
+    {
+      "path": "tools/check_cv_dependencies.py",
+      "source": "tools/check_cv_dependencies.py",
+      "sha256": "00aa947da19355a1c7f351c7fd628b9a26c58907e29ece40f6b874ec53cc5791"
+    },
+    {
+      "path": "tools/esp32_console.py",
+      "source": "tools/esp32_console.py",
+      "sha256": "406a7df994bcbc6ab16cac813617c4f3501e5802c58f40ef17a699aa71249efd"
+    },
+    {
+      "path": "tools/test_camera.py",
+      "source": "tools/test_camera.py",
+      "sha256": "1d1977d635003319987fe384317646ee90a87d65f4021f20532b6c58a94219eb"
+    },
+    {
+      "path": "WIRING.md",
+      "source": "WIRING.md",
+      "sha256": "81d823b137f992832b6b9e5bbad6e3685d119308cf6e614840d519f200113dc6"
+    },
+    {
+      "path": "config/settings.json",
+      "source": "config/cameras/pi-cv.json",
+      "derived": "Pi default profile; schema path adjusted",
+      "sha256": "2463e2d8173ef6d9b9d1eda4c82c698c081f852de6844e071fd9f200e4329cb7"
+    }
+  ],
+  "physical_hardware_tested": false,
+  "source_files_modified_by_packaging": false
+}

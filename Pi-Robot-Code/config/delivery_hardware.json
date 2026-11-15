@@ -1,0 +1,22 @@
+{
+  "description": "Physical-only delivery settings. False/null defaults are intentional: simulation does not calibrate a real robot.",
+  "surveyed_map_verified": false,
+  "initial_heading_verified": false,
+  "localization_accuracy_verified": false,
+  "waveshare": {
+    "model": "Waveshare SIM7600G-H 4G HAT",
+    "at_port": null,
+    "baud": 115200,
+    "poll_period_s": 1.0,
+    "assumed_uncertainty_m": 3.0,
+    "note": "Select the dedicated modem AT USB port by stable ID. Do not reuse the ESP32 port. Measure actual positioning error; 3m is an editable conservative assumption, not a device specification. LTE IP is managed by Raspberry Pi OS and your SIM/APN."
+  },
+  "localization": {
+    "initial_heading_degrees": 0.0,
+    "map_rotation_degrees": 0.0,
+    "wheel_drift_fraction": 0.05,
+    "drift_m_per_s": 0.01,
+    "note": "Initial yaw is relative to the map +X axis. MPU gyro measures changes, not absolute north. Measure these values; do not set verification flags simply to bypass a refusal."
+  },
+  "robot_api_port": 8891
+}

@@ -1,0 +1,113 @@
+{
+  "description": "User-supplied parts list. Ratings are design targets, not measured verification. See WIRING.md.",
+  "ultrasonic": {
+    "model": "US-100",
+    "quantity": 3,
+    "mode": "trigger_echo",
+    "jumper": "removed",
+    "supply_v": 3.3,
+    "logic_v": 3.3,
+    "configured_maximum_range_m": 4.0
+  },
+  "wheel_feedback": {
+    "modules": "Photo interrupter modules, exact model unknown",
+    "quantity": 4,
+    "enabled": false,
+    "pulses_per_wheel_revolution": null,
+    "signal_voltage_verified": false,
+    "reserved_input_gpio": [
+      18,
+      19,
+      23,
+      39
+    ],
+    "odometry_source": "command_estimate",
+    "implementation": "four single-channel rising-edge ISR counters; direction inferred from motor drive; simulation enabled separately"
+  },
+  "camera": {
+    "model": "Arducam IMX708 Camera V3",
+    "lens_variant": "wide_assumed_pending_verification",
+    "nominal_horizontal_fov_degrees": 102,
+    "lens_and_crop_verified": false
+  },
+  "power": {
+    "battery": {
+      "model": "SEMENERG LiFePO4",
+      "label_voltage_v": 12,
+      "capacity_ah": 6,
+      "maximum_charged_voltage_v": null
+    },
+    "pi_regulator": {
+      "output_v": 5.1,
+      "label_current_a": 5,
+      "continuous_output_verified": false,
+      "input_voltage_rating_verified": false
+    },
+    "motor_regulator": {
+      "output_v": 6,
+      "label_current_a": 10,
+      "continuous_output_verified": false,
+      "input_voltage_rating_verified": false
+    },
+    "peripheral_regulator": {
+      "output_v": 5,
+      "label_current_a": 1,
+      "continuous_output_verified": false,
+      "input_voltage_rating_verified": false
+    },
+    "motor_driver": {
+      "model": "L298N",
+      "quantity": 2,
+      "five_volt_regulator_jumper": "removed",
+      "logic_supply": "separate_regulated_5v"
+    },
+    "rails_measured_under_load": false,
+    "motor_model_calibrated": false,
+    "fuse_rating_a": null
+  },
+  "planned_components": {
+    "lte_gnss": {
+      "model": "Waveshare SIM7600G-H 4G HAT",
+      "quantity": 1,
+      "enabled": false,
+      "power_budget_verified": false,
+      "gps_antenna_quantity": 1,
+      "lte_antenna_quantity": 1
+    },
+    "fans": {
+      "model": "Thermaltake SWAFAN EX12",
+      "quantity": 2,
+      "controlled_by_software": false,
+      "voltage_current_and_controller_verified": false
+    },
+    "motors": {
+      "model": "Yellow TT DC gear motor",
+      "quantity": 4
+    },
+    "wheels": {
+      "quantity": 4,
+      "nominal_diameter_mm": 65
+    },
+    "imu": {
+      "model": "MPU-6050 GY-521",
+      "quantity": 1
+    },
+    "controller": {
+      "model": "ESP32 DevKit V1",
+      "quantity": 1
+    },
+    "pi": {
+      "model": "Raspberry Pi 5",
+      "ram_gb": 4,
+      "quantity": 1
+    },
+    "main_power_switch_quantity": 1,
+    "fuse_holder_quantity": 1
+  },
+  "steering": {
+    "pivot_test_verified": false,
+    "ultrasonic_mount_yaw_degrees": null,
+    "rear_clearance_sensed": false,
+    "automatic_reverse_enabled": false
+  }
+}

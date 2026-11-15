@@ -1,0 +1,36 @@
+{
+  "target": "ESP32 DevKit V1",
+  "files": [
+    {
+      "path": "platformio.ini",
+      "source": "platformio.ini",
+      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
+    },
+    {
+      "path": "src/main.cpp",
+      "source": "src/main.cpp",
+      "sha256": "f57251463d0c6b9a4de70cf7a069ba60cd0d1ee5f5470ead665944abac0467d1"
+    },
+    {
+      "path": "include/photo_calibration.h",
+      "source": "include/photo_calibration.h",
+      "sha256": "550d59a6b167b43d472cad0560d1d6ef9c27de9f768f15c04b5a0ed468316111"
+    },
+    {
+      "path": "include/photo_feedback.h",
+      "source": "include/photo_feedback.h",
+      "sha256": "e55360a3b231c29c22079a3d3536691e8fbbb29e5a052a36f93cb7deb5343e75"
+    },
+    {
+      "path": "include/pins.h",
+      "source": "include/pins.h",
+      "sha256": "e9dfd1f1285618152b8343290d45eaa24989aa8fdebe5ccd74fadc115886abf6"
+    },
+    {
+      "path": "include/robot_config.h",
+      "source": "include/robot_config.h",
+      "sha256": "29191085b1ba5e73b5647f766559c15bda0696bd5c2d80cc5087458292c28309"
+    }
+  ],
+  "physical_hardware_tested": false
+}

@@ -1,0 +1,348 @@
+{
+  "description": "Monitoring and camera response settings per observed class, not proof of class, distance or motion. Unknown geometry stays active. Detector still processes the full image.",
+  "objects": {
+    "person": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 2.5,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "wheelchair": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "stroller": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "car": {
+      "monitoring_distance_m": 14,
+      "monitoring_half_width_m": 5,
+      "stop_gap_m": 1,
+      "slow_gap_m": 3,
+      "minimum_confidence": 0.5
+    },
+    "van": {
+      "monitoring_distance_m": 14,
+      "monitoring_half_width_m": 5,
+      "stop_gap_m": 1.1,
+      "slow_gap_m": 3.5,
+      "minimum_confidence": 0.5
+    },
+    "truck": {
+      "monitoring_distance_m": 16,
+      "monitoring_half_width_m": 5,
+      "stop_gap_m": 1.2,
+      "slow_gap_m": 4,
+      "minimum_confidence": 0.6
+    },
+    "bus": {
+      "monitoring_distance_m": 16,
+      "monitoring_half_width_m": 5,
+      "stop_gap_m": 1.5,
+      "slow_gap_m": 4.5,
+      "minimum_confidence": 0.6
+    },
+    "motorcycle": {
+      "monitoring_distance_m": 12,
+      "monitoring_half_width_m": 4,
+      "stop_gap_m": 1,
+      "slow_gap_m": 3,
+      "minimum_confidence": 0.5
+    },
+    "bicycle": {
+      "monitoring_distance_m": 9,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.8,
+      "slow_gap_m": 2.5,
+      "minimum_confidence": 0.4
+    },
+    "scooter": {
+      "monitoring_distance_m": 8,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.8,
+      "slow_gap_m": 2.5,
+      "minimum_confidence": 0.4
+    },
+    "trailer": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "dog": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.7,
+      "slow_gap_m": 2,
+      "minimum_confidence": 0.4
+    },
+    "cat": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "horse": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "cow": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "sheep": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "deer": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "bird": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "shopping cart": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "skateboard": {
+      "monitoring_distance_m": 6,
+      "monitoring_half_width_m": 3,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "bollard": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "pole": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "traffic cone": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "road barrier": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "fence": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "gate": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "wall": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "bench": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "trash can": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "fire hydrant": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "parking meter": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "tree": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.5,
+      "minimum_confidence": 0.4
+    },
+    "tree stump": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "fallen tree": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "tree branch": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "rock": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "boulder": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "bush": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "chair": {
+      "monitoring_distance_m": 3,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.5,
+      "minimum_confidence": 0.4
+    },
+    "picnic table": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "plant pot": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "backpack": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "suitcase": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "cardboard box": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "box": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "crate": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "ladder": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    },
+    "wooden pallet": {
+      "monitoring_distance_m": 4,
+      "monitoring_half_width_m": 1,
+      "stop_gap_m": 0.6,
+      "slow_gap_m": 1.8,
+      "minimum_confidence": 0.35
+    }
+  },
+  "motion_watch": {
+    "image_speed_fraction_s": 0.12,
+    "growth_fraction_s": 0.4,
+    "confirmation_frames": 2,
+    "maximum_gap_s": 0.5,
+    "hold_s": 1.0
+  }
+}

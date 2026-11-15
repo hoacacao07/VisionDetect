@@ -1,0 +1,88 @@
+{
+  "serial": {
+    "port": "/dev/ttyUSB0",
+    "baud": 115200,
+    "startup_timeout_s": 8
+  },
+  "sensors": {
+    "speed_window_s": 0.2,
+    "speed_estimate_margin": 0.3,
+    "maximum_range_age_s": 0.25,
+    "maximum_telemetry_age_s": 0.25,
+    "rotation_gyro_threshold_dps": 15
+  },
+  "control": {
+    "rate_hz": 20,
+    "maximum_vision_age_s": 0.8,
+    "maximum_acceleration_mps2": 0.3,
+    "maximum_deceleration_mps2": 0.6,
+    "maximum_session_s": 600
+  },
+  "navigation": {
+    "cruise_speed_mps": 0.15,
+    "stop_gap_m": 0.6,
+    "resume_gap_m": 0.9,
+    "slow_gap_m": 1.5,
+    "clear_hold_s": 1.0,
+    "braking_deceleration_mps2": 0.5,
+    "reaction_time_s": 0.5,
+    "corridor_half_width_m": 0.15,
+    "front_offset_m": 0.05,
+    "minimum_slow_speed_fraction": 0.3,
+    "unknown_range_center_fraction": 0.2,
+    "side_person": {
+      "enabled": true,
+      "wait_s": 3.0,
+      "passing_speed_mps": 0.05,
+      "corridor_margin_m": 0.2,
+      "prediction_horizon_s": 2.0,
+      "maximum_observation_gap_s": 0.5,
+      "range_match_tolerance_m": 0.35,
+      "side_beam_yaw_degrees": 60.0,
+      "bearing_tolerance_degrees": 20.0,
+      "restart_margin_m": 0.03
+    },
+    "range_policy": {
+      "enabled": true,
+      "directional_enabled": true,
+      "mount_geometry_verified": false,
+      "side_yaw_degrees": 60,
+      "beam_half_angle_degrees": 10,
+      "lateral_uncertainty_m": 0.12,
+      "side_stop_gap_m": 0.3,
+      "side_slow_gap_m": 0.65,
+      "side_speed_limit_mps": 0.08,
+      "missing_grace_s": 0.12,
+      "maximum_history_age_s": 0.25,
+      "assumed_object_approach_mps": 2.0,
+      "uncertain_speed_limit_mps": 0.05,
+      "recovery_clear_hold_s": 0.25,
+      "maximum_brief_stop_s": 0.6,
+      "resume_margin_m": 0.15,
+      "crossing_prediction_s": 2,
+      "minimum_crossing_lateral_speed_mps": 0.15,
+      "role": "emergency_only",
+      "emergency_gap_m": 0.3,
+      "emergency_release_gap_m": 0.45,
+      "minimum_fast_closing_speed_mps": 0.5
+    }
+  },
+  "output": {
+    "api_host": "127.0.0.1",
+    "api_port": 8879,
+    "write_log": true
+  },
+  "steering": {
+    "enabled": false,
+    "pivot_speed_mps": 0.08,
+    "pivot_angle_degrees": 40,
+    "minimum_observed_clearance_m": 0.3,
+    "side_choice_margin_m": 0.05,
+    "obstacle_wait_s": 0.6,
+    "person_wait_s": 2,
+    "stopped_speed_mps": 0.03,
+    "settle_time_s": 0.5,
+    "maximum_pivot_time_s": 5,
+    "rotation_reset_threshold_dps": 3
+  }
+}

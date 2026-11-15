@@ -1,0 +1,3 @@
+# Keep CPU PyTorch selection in setup.sh; do not install laptop OpenVINO here.
+-r ../requirements.txt
+opencv-python==4.11.0.86
