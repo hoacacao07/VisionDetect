@@ -39,7 +39,7 @@ class ObjectDetector:
         )
         model_path = PROJECT_DIRECTORY / detection_settings["model"]
         if not model_path.exists():
-            raise FileNotFoundError("Model missing. Run tools/prepare_model.py first.")
+            raise FileNotFoundError("Model missing. Use install_model.py from the robot repository root.")
         self.model = YOLOE(str(model_path))
         self.object_library = load_object_library()
         self.navigation_profiles = load_object_navigation()

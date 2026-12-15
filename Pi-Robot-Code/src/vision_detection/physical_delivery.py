@@ -9,13 +9,14 @@ serial API: https://pyserial.readthedocs.io/en/latest/pyserial_api.html
 """
 
 import json
+from datetime import timezone
 import math
 import threading
 import time
 from pathlib import Path
 from .mission_api import MissionMailbox, start_mission_server
 from .route_navigation import RouteMap, RouteMission, Pose, wrap
-from .sim7600_gnss import parse_cgpsinfo
+from .sim7600_gnss import fix_timestamp, parse_cgpsinfo
 
 
 def safe_json(value):
@@ -29,15 +30,11 @@ def safe_json(value):
     return value
 
 
-def gnss_status(fix, now, simulated=False):
-    """Expose the actual modem fix separately from fused wheel/gyro position.
-
-    The website receives these values from the Pi, never browser geolocation.
-    A simulation fix is explicitly labelled and is not a real USF coordinate.
-    """
+def gnss_status(fix, now):
+    """Expose the physical modem fix separately from fused wheel/gyro position."""
     return dict(
         source="Waveshare SIM7600G-H GNSS",
-        simulated=simulated,
+        simulated=False,
         position_method="GNSS + wheel odometry + MPU-6050",
         fix_available=fix is not None,
         latitude=fix["latitude"] if fix else None,
@@ -74,7 +71,7 @@ class Sim7600Reader:
         self.serial.write(b"AT+CGPS=1\r")
         self.thread.start()
 
-    def consume(self, line, received_at):
+    def consume(self, line, received_at, utc_now=None):
         """Ignore echoes/OK; a no-fix response removes the current fix."""
         if not line.strip().startswith("+CGPSINFO:"):
             return
@@ -86,9 +83,17 @@ class Sim7600Reader:
             if fix is None:
                 self.fix = None
                 return
-            identity = (fix["date"], fix["utc"])
-            if not all(identity) or identity == self.last_gnss_time:
-                return  # Repeated/stuck modem UTC must not look like a new fix.
+            identity = fix_timestamp(fix["date"], fix["utc"])
+            # A delayed sequence can still be strictly increasing. On live reads
+            # compare against the synchronized Pi clock, including the first fix.
+            if utc_now is not None:
+                age = utc_now - identity.replace(tzinfo=timezone.utc).timestamp()
+                if not -0.5 <= age <= self.config["maximum_fix_age_s"]:
+                    self.fix = None
+                    return
+                received_at -= max(0.0, age)
+            if self.last_gnss_time is not None and identity <= self.last_gnss_time:
+                return  # Late and repeated samples never refresh the fix.
             self.last_gnss_time = identity
             self.fix = dict(
                 fix,
@@ -106,7 +111,7 @@ class Sim7600Reader:
                     self.serial.write(b"AT+CGPSINFO\r")
                     next_query = now + self.config["poll_period_s"]
                 line = self.serial.readline(512).decode("ascii", errors="replace")
-                self.consume(line, self.clock())
+                self.consume(line, self.clock(), time.time())
         except Exception as error:
             self.error = error
 
@@ -163,11 +168,20 @@ class PhysicalLocalizer:
             if math.isfinite(travel):
                 self.last_travel = travel
         anchor = self.map.data.get("gps_anchor")
+        # Keep the wheel reference internally during an outage, but never
+        # authorize a delivery using the previous pose after an explicit no-fix.
+        if not fix or not anchor or yaw is None or not math.isfinite(travel):
+            return None
+        limit = self.map.data["navigation"]["maximum_uncertainty_m"]
+        if not math.isfinite(fix["uncertainty_m"]) or fix["uncertainty_m"] <= 0:
+            return None
         if self.pose and fix:
             # An accuracy warning can change between fixes. It may increase
             # uncertainty immediately; only a genuinely new fix can reduce it.
             self.pose.uncertainty_m = max(self.pose.uncertainty_m, fix["uncertainty_m"])
-        if fix and anchor and fix["received_at"] != self.last_fix and yaw is not None:
+        if self.last_fix is not None and fix["received_at"] < self.last_fix:
+            return None
+        if fix["received_at"] != self.last_fix:
             east = (
                 (fix["longitude"] - anchor["longitude"])
                 * 111320
@@ -177,12 +191,16 @@ class PhysicalLocalizer:
             angle = math.radians(self.config["map_rotation_degrees"])
             x = east * math.cos(angle) + north * math.sin(angle)
             y = -east * math.sin(angle) + north * math.cos(angle)
-            self.last_fix = fix["received_at"]
             # Never hide a disagreement between GNSS and odometry by declaring
             # the filtered result more accurate than either observation.
             disagreement = (
                 math.dist((x, y), (self.pose.x, self.pose.y)) if self.pose else 0
             )
+            # Refuse to move the reference to an outlier. Another sample at
+            # the same wrong location must still disagree with wheel travel.
+            if not math.isfinite(disagreement) or disagreement > limit:
+                return None
+            self.last_fix = fix["received_at"]
             uncertainty = max(fix["uncertainty_m"], disagreement)
             self.pose = Pose(x, y, yaw, fix["received_at"], uncertainty)
         return self.pose
@@ -197,7 +215,10 @@ class PhysicalDeliverySession:
         self.config = json.loads(Path(hardware_path).read_text(encoding="utf-8"))
         self.mission = RouteMission(self.map)
         self.localizer = PhysicalLocalizer(self.map, self.config["localization"])
-        self.modem = Sim7600Reader(self.config["waveshare"])
+        self.modem = Sim7600Reader(dict(
+            self.config["waveshare"],
+            maximum_fix_age_s=self.map.data["navigation"]["maximum_fix_age_s"],
+        ))
         self.mailbox = MissionMailbox(self.map, port=self.config["robot_api_port"])
         self.server, self.pose, self.connected = None, None, False
 
@@ -211,6 +232,13 @@ class PhysicalDeliverySession:
             )
         if cfg["waveshare"]["at_port"] == robot["serial"]["port"]:
             raise ValueError("Waveshare AT and ESP32 serial ports must be different")
+        for key, value in (
+            ("assumed_uncertainty_m", cfg["waveshare"]["assumed_uncertainty_m"]),
+            ("wheel_drift_fraction", cfg["localization"]["wheel_drift_fraction"]),
+            ("drift_m_per_s", cfg["localization"]["drift_m_per_s"]),
+        ):
+            if type(value) not in (float, int) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"{key} must be positive and finite")
         if (
             not 0
             < cfg["waveshare"]["poll_period_s"]

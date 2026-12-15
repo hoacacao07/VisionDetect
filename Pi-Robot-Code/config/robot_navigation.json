@@ -16,7 +16,8 @@
     "maximum_vision_age_s": 0.8,
     "maximum_acceleration_mps2": 0.3,
     "maximum_deceleration_mps2": 0.6,
-    "maximum_session_s": 600
+    "maximum_session_s": 600,
+    "maximum_delivery_s": 3600
   },
   "navigation": {
     "cruise_speed_mps": 0.15,

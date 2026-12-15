@@ -52,9 +52,9 @@ def load_hardware_profile(path=DEFAULT_HARDWARE_PATH):
     elif feedback["odometry_source"] != "command_estimate":
         raise ValueError("Disabled photo feedback must use command_estimate")
     power = profile["power"]
-    if power["motor_driver"]["five_volt_regulator_jumper"] != "removed":
+    if power["motor_driver"] != {"model": "Cytron MDD3A", "quantity": 2}:
         raise ValueError(
-            "With 6V VS, the L298N board needs its 5V-EN jumper removed and a separate 5V logic supply."
+            "Firmware requires two Cytron MDD3A boards, one per side."
         )
     for name in ("rails_measured_under_load", "motor_model_calibrated"):
         if type(power[name]) is not bool:

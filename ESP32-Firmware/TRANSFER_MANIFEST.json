@@ -1,36 +1,53 @@
 {
-  "target": "ESP32 DevKit V1",
   "files": [
     {
-      "path": "platformio.ini",
-      "source": "platformio.ini",
-      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
+      "path": "CODE_SOURCES.md",
+      "sha256": "7d5167d1fa95226af575735b78fe20336f9281b753cd44a4396ce829916e2541"
     },
     {
-      "path": "src/main.cpp",
-      "source": "src/main.cpp",
-      "sha256": "f57251463d0c6b9a4de70cf7a069ba60cd0d1ee5f5470ead665944abac0467d1"
+      "path": "CODE_WALKTHROUGH.md",
+      "sha256": "43fdd2af5d4136d548094e6fc2c20b2fa3f7a9543c26aa2cb5159b85a10b70fa"
     },
     {
       "path": "include/photo_calibration.h",
-      "source": "include/photo_calibration.h",
-      "sha256": "550d59a6b167b43d472cad0560d1d6ef9c27de9f768f15c04b5a0ed468316111"
+      "sha256": "b505dc9b86de5299299e9d89d16220de984728f671a31b4fef6fa27969e1c296"
     },
     {
       "path": "include/photo_feedback.h",
-      "source": "include/photo_feedback.h",
       "sha256": "e55360a3b231c29c22079a3d3536691e8fbbb29e5a052a36f93cb7deb5343e75"
     },
     {
       "path": "include/pins.h",
-      "source": "include/pins.h",
-      "sha256": "e9dfd1f1285618152b8343290d45eaa24989aa8fdebe5ccd74fadc115886abf6"
+      "sha256": "47423a7de26ddcfec5939496c4da93f104d6737a914610aa662a367d41bfe06f"
     },
     {
       "path": "include/robot_config.h",
-      "source": "include/robot_config.h",
-      "sha256": "29191085b1ba5e73b5647f766559c15bda0696bd5c2d80cc5087458292c28309"
+      "sha256": "a065e26c15f65cd03e29dc16d7b52a0ae30500dc01f0af27c665740b2a2addab"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "path": "platformio.ini",
+      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
+    },
+    {
+      "path": "README.md",
+      "sha256": "627ef2b3bb4e5359d3fd9d180bf1a5044853ba4d2e827fd53f0b1af01b7c8482"
+    },
+    {
+      "path": "SOURCE_CREDITS.md",
+      "sha256": "0b3860d9fac49876d905338ed296913e549f2c05f786f0f1c1f4510fc1725ceb"
+    },
+    {
+      "path": "src/main.cpp",
+      "sha256": "c31ec5b682f296be6988690ae2684481d0db498602a6adcfe15164e12f99b9e4"
+    },
+    {
+      "path": "THIRD_PARTY_SOFTWARE.md",
+      "sha256": "c8a773848e2d4fa4a5c1a02eee566cf3317ed232d384a2c0eef4eec40499b599"
     }
   ],
-  "physical_hardware_tested": false
+  "external_models": []
 }

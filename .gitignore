@@ -1,7 +1,8 @@
-.venv/
-.ultralytics/
 __pycache__/
-models/*.pt
-models/*.ts
-models/*_ncnn_model/
+*.pyc
+.venv/
+.pio/
+.ultralytics/
 results/
+*.log
+*.pt

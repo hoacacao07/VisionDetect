@@ -12,7 +12,8 @@
 //
 // Protocol (text lines, 115200 baud):
 //   Pi -> ESP32   C,<seq>,<left_mps>,<right_mps>
-//   Pi -> ESP32   R,<seq> requests emergency release; it never starts a motor.
+//   Pi -> ESP32   R,<seq> requests release after sustained clear readings.
+//                 It never starts a motor. A separate new C is required.
 //   ESP32 -> Pi   E,<ms>,<mask> reports the local sonar emergency bits.
 //   ESP32 -> Pi   F,<ms>,<mode>,<4 pulse counts>,<4 wheel speeds>,<fault mask>
 //   ESP32 -> Pi   T,<ms>,<estL_m>,<estR_m>,<rangeL_m>,<rangeC_m>,<rangeR_m>,<gyroZ_dps>,<heading_deg>
@@ -30,8 +31,8 @@
 // https://github.com/espressif/arduino-esp32
 // https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html
 // https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html
-// H-bridge truth table / braking: STMicroelectronics L298 datasheet:
-// https://www.st.com/resource/en/datasheet/l298.pdf
+// Cytron MDD3A, Table 3. Both inputs low request braking.
+// https://cdn.robotshop.com/media/c/cyt/rb-cyt-260/pdf/cytron-3a-4-16v-dual-channel-dc-motor-driver-datasheet.pdf#page=4
 // MPU register meanings/scaling: TDK/InvenSense RM-MPU-6000A-00 (see source index).
 // Ultrasonic pulse timing uses Arduino pulseIn(), not a third-party sonar driver:
 // https://docs.arduino.cc/language-reference/en/functions/advanced-io/pulseIn/
@@ -51,9 +52,7 @@ static_assert(ULTRASONIC_SUPPLY_MV == 3300, "Verify US-100 signal levels before 
 constexpr uint32_t PWM_MAX = (1u << PWM_RESOLUTION_BITS) - 1;
 
 // ============================== PWM =========================================
-// PlatformIO's espressif32 platform ships Arduino-ESP32 2.x (channel API);
-// the Arduino IDE may use 3.x (pin API). Support both.
-// Initialize the motor-enable PWM using the installed Arduino-ESP32 API version.
+// Set up directional PWM. Arduino-ESP32 2.x addresses channels and 3.x addresses pins.
 static void pwmAttach(uint8_t pin, uint8_t channel) {
 #if ESP_ARDUINO_VERSION_MAJOR >= 3
   (void)channel;
@@ -77,7 +76,7 @@ static void pwmWrite(uint8_t pin, uint8_t channel, uint32_t duty) {
 
 // ============================== MOTORS ======================================
 struct Side {
-  uint8_t enPin, in1Pin, in2Pin, channel;
+  uint8_t in1Pin, in2Pin, channel;
   bool invert;
   float target;    // Requested by the Pi (m/s, signed).
   float setpoint;  // Ramped toward target.
@@ -86,20 +85,18 @@ struct Side {
 
   // Explicit constructor: Arduino-ESP32 2.x compiles as C++11, where a struct
   // with member initializers cannot be brace-initialized as an aggregate.
-  Side(uint8_t en, uint8_t in1, uint8_t in2, uint8_t ch, bool inv)
-      : enPin(en), in1Pin(in1), in2Pin(in2), channel(ch), invert(inv), target(0),
+  Side(uint8_t in1, uint8_t in2, uint8_t ch, bool inv)
+      : in1Pin(in1), in2Pin(in2), channel(ch), invert(inv), target(0),
         setpoint(0), applied(0), travel(0) {}
 };
 
-Side leftSide(PIN_LEFT_EN, PIN_LEFT_IN1, PIN_LEFT_IN2, PWM_CHANNEL_LEFT, LEFT_MOTOR_INVERT);
-Side rightSide(PIN_RIGHT_EN, PIN_RIGHT_IN1, PIN_RIGHT_IN2, PWM_CHANNEL_RIGHT, RIGHT_MOTOR_INVERT);
+Side leftSide(PIN_LEFT_IN1, PIN_LEFT_IN2, PWM_CHANNEL_LEFT, LEFT_MOTOR_INVERT);
+Side rightSide(PIN_RIGHT_IN1, PIN_RIGHT_IN2, PWM_CHANNEL_RIGHT, RIGHT_MOTOR_INVERT);
 
 // Request electrical braking on this motor side; zero reported speed is a command/model state, not proof the wheel stopped.
 void brake(Side &s) {
-  // L298N fast stop: both inputs at the same level with EN high.
-  digitalWrite(s.in1Pin, LOW);
-  digitalWrite(s.in2Pin, LOW);
-  pwmWrite(s.enPin, s.channel, PWM_MAX);
+  pwmWrite(s.in1Pin, s.channel, 0);
+  pwmWrite(s.in2Pin, s.channel + 1, 0);
   s.applied = 0;
 }
 
@@ -112,11 +109,17 @@ float drive(Side &s, float speed) {
   }
   int8_t dir = speed > 0 ? 1 : -1;
   bool forwardPins = (dir > 0) != s.invert;
-  digitalWrite(s.in1Pin, forwardPins ? HIGH : LOW);
-  digitalWrite(s.in2Pin, forwardPins ? LOW : HIGH);
   float effort = fminf(fabsf(speed) / SPEED_AT_FULL_DUTY_MPS, 1.0f);
   float duty = MIN_DUTY + (1.0f - MIN_DUTY) * effort;
-  pwmWrite(s.enPin, s.channel, (uint32_t)(duty * PWM_MAX));
+  // Clear the inactive input first, including when reversing for a pivot.
+  uint32_t ticks = (uint32_t)(duty * PWM_MAX);
+  if (forwardPins) {
+    pwmWrite(s.in2Pin, s.channel + 1, 0);
+    pwmWrite(s.in1Pin, s.channel, ticks);
+  } else {
+    pwmWrite(s.in1Pin, s.channel, 0);
+    pwmWrite(s.in2Pin, s.channel + 1, ticks);
+  }
   return dir * effort * SPEED_AT_FULL_DUTY_MPS;
 }
 
@@ -168,7 +171,7 @@ void updatePhotos(uint32_t nowMs) {
     }
     previousMs = nowMs;
   }
-  // Both wheels on a side share L298N commands, but each has independent feedback.
+  // Both wheels on a side share MDD3A inputs, but each has independent feedback.
   leftSide.travel = (photoWheels[0].travel(metresPerPhotoPulse()) + photoWheels[1].travel(metresPerPhotoPulse())) / 2;
   rightSide.travel = (photoWheels[2].travel(metresPerPhotoPulse()) + photoWheels[3].travel(metresPerPhotoPulse())) / 2;
   portEXIT_CRITICAL(&photoMux);
@@ -226,12 +229,27 @@ float rangeMetres[3] = {NAN, NAN, NAN};
 uint32_t rangeAtMs[3] = {0, 0, 0};
 uint8_t ultrasonicEmergencyMask = 0;
 uint32_t emergencyClearSince[3] = {0, 0, 0};
-uint32_t emergencyHitAtMs[3] = {0, 0, 0};
+
+// Call under rangeMux. Sampling is distinct from echo detection: an open
+// walkway may return no echo, but a stalled sensor task must inhibit motion.
+// Latch gaps after startup so a late sample cannot erase the fault.
+uint8_t samplingMask(uint32_t nowMs) {
+  uint8_t missing = 0;
+  for (int i = 0; i < 3; ++i) {
+    if (!rangeAtMs[i]) {
+      missing |= 1u << i;
+    } else if (nowMs - rangeAtMs[i] > RANGE_REPORT_MAX_AGE_MS) {
+      ultrasonicEmergencyMask |= 1u << i;
+      emergencyClearSince[i] = 0;
+    }
+  }
+  return missing | ultrasonicEmergencyMask;
+}
 
 // Read bits 0/1/2 (left/centre/right) atomically across the two ESP32 cores.
 uint8_t readEmergencyMask() {
   portENTER_CRITICAL(&rangeMux);
-  uint8_t mask = ultrasonicEmergencyMask;
+  uint8_t mask = samplingMask(millis());
   portEXIT_CRITICAL(&rangeMux);
   return mask;
 }
@@ -251,18 +269,17 @@ void sampleUltrasonic(int sensor) {
     if (metres < ULTRASONIC_MIN_M || metres > ULTRASONIC_MAX_M) metres = NAN;
   }
   portENTER_CRITICAL(&rangeMux);
+  const uint32_t nowMs = millis();
+  samplingMask(nowMs);  // Check for sampling gaps before updating the clock.
   rangeMetres[sensor] = metres;
-  rangeAtMs[sensor] = millis();
+  rangeAtMs[sensor] = nowMs;
   uint8_t bit = (1u << sensor);
   if (isfinite(metres) && metres <= ULTRASONIC_EMERGENCY_STOP_M) {
     ultrasonicEmergencyMask |= bit;
-    emergencyHitAtMs[sensor] = millis();
     emergencyClearSince[sensor] = 0;
   } else if (ultrasonicEmergencyMask & bit) {
     if (isfinite(metres) && metres >= ULTRASONIC_EMERGENCY_RELEASE_M) {
-      if (!emergencyClearSince[sensor]) emergencyClearSince[sensor] = millis();
-      if (millis() - emergencyClearSince[sensor] >= ULTRASONIC_EMERGENCY_CLEAR_MS)
-        ultrasonicEmergencyMask &= ~bit;
+      if (!emergencyClearSince[sensor]) emergencyClearSince[sensor] = nowMs;
     } else emergencyClearSince[sensor] = 0; // No echo cannot clear a triggered emergency.
   }
   portEXIT_CRITICAL(&rangeMux);
@@ -392,16 +409,21 @@ bool parseFloat(const char *text, float &value) {
 }
 
 // Recheck all sensor freshness/clearance locally before accepting the Pi release request; a new C command is still required.
-bool approveEmergencyRelease(uint32_t nowMs) {
-  // Camera clearance is a Pi request, never permission to ignore a close hit.
-  // Every sensor must still be sampling; no-echo is allowed only after the
-  // hold and explicit Pi request, not as automatic proof of free space.
-  bool approve = true;
+bool approveEmergencyRelease() {
+  // Every tripped sensor must have a full hold interval of positive clearance.
+  // Measure from first to last clear sample, never extrapolate through silence.
   portENTER_CRITICAL(&rangeMux);
+  const uint32_t nowMs = millis();
+  samplingMask(nowMs);
+  bool approve = ultrasonicEmergencyMask != 0;
   for (int i=0; i<3; ++i) {
     if (!rangeAtMs[i] || nowMs-rangeAtMs[i] > RANGE_REPORT_MAX_AGE_MS ||
-        (isfinite(rangeMetres[i]) && rangeMetres[i] < ULTRASONIC_EMERGENCY_RELEASE_M) ||
-        ((ultrasonicEmergencyMask & (1u<<i)) && nowMs-emergencyHitAtMs[i] < ULTRASONIC_EMERGENCY_CLEAR_MS)) approve = false;
+        (isfinite(rangeMetres[i]) && rangeMetres[i] < ULTRASONIC_EMERGENCY_RELEASE_M))
+      approve = false;
+    if ((ultrasonicEmergencyMask & (1u << i)) &&
+        (!isfinite(rangeMetres[i]) || !emergencyClearSince[i] ||
+         rangeAtMs[i] - emergencyClearSince[i] < ULTRASONIC_EMERGENCY_CLEAR_MS))
+      approve = false;
   }
   if (approve) ultrasonicEmergencyMask = 0;
   portEXIT_CRITICAL(&rangeMux);
@@ -409,6 +431,7 @@ bool approveEmergencyRelease(uint32_t nowMs) {
 }
 
 // Parse one complete project-protocol command; invalid input immediately brakes both motor sides.
+// The Pi sends C for wheel targets and R for an emergency release request. A release alone must never drive a motor.
 void handleLine(char *line) {
   if (strncmp(line, "R,", 2) == 0) {
     char *end;
@@ -417,7 +440,7 @@ void handleLine(char *line) {
     commandValid = false;
     stopNow(leftSide);
     stopNow(rightSide);
-    approveEmergencyRelease(millis());
+    approveEmergencyRelease();
     return; // A separate new C command is still required to drive.
   }
   // Exactly four nonempty fields. strtok would discard empty fields and
@@ -476,6 +499,7 @@ void appendValue(char *buffer, size_t size, float value, int decimals) {
 }
 
 // Send T measurements, E local emergency state and F wheel-feedback provenance at the configured report rate.
+// Keep field order synchronized with esp32_link.py. T carries motion and ranges, F reports wheel feedback and E reports emergency bits.
 void sendTelemetry(uint32_t nowMs) {
   char line[160];
   snprintf(line, sizeof(line), "T,%lu", (unsigned long)nowMs);
@@ -509,11 +533,13 @@ void sendTelemetry(uint32_t nowMs) {
 void setupSide(Side &s) {
   pinMode(s.in1Pin, OUTPUT);
   pinMode(s.in2Pin, OUTPUT);
-  pwmAttach(s.enPin, s.channel);
+  pwmAttach(s.in1Pin, s.channel);
+  pwmAttach(s.in2Pin, s.channel + 1);
   brake(s);
 }
 
 // One-time startup: brake first, set input pins, calibrate gyro, then start the ultrasonic sampling task.
+// Check include/pins.h before moving a wire. Keep motor initialization ahead of the slower gyro calibration.
 void setup() {
   Serial.begin(SERIAL_BAUD);
   setupSide(leftSide);  // Motors braked before anything else.
@@ -540,6 +566,7 @@ void setup() {
 }
 
 // Repeatedly handle commands, enforce emergency/watchdog stops, update feedback and publish telemetry without a blocking delay.
+// Keep this loop responsive. Blocking work here delays command expiry and emergency braking. Sonar sampling runs in its own task.
 void loop() {
   static uint32_t lastControlMs = millis(), lastImuMs = millis(), lastTelemetryMs = 0;
   readSerial();

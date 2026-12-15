@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "map_id": "usf-expo-2026",
+  "title": "USF Engineering Expo",
+  "reference_credit": "OpenStreetMap contributors (ODbL 1.0); user-supplied Expo annotations",
+  "metres_per_pixel": 0.43,
+  "path_width_m": 3.2,
+  "origin_pixel": [
+    197.26323,
+    538.77552
+  ],
+  "home": "EXPO-I",
+  "nodes": [
+    {
+      "id": "EXPO-A",
+      "label": "A",
+      "name": "Northwest Walk",
+      "pixel": [
+        133.6563,
+        140.69231
+      ]
+    },
+    {
+      "id": "EXPO-B",
+      "label": "B",
+      "name": "Chemistry South",
+      "pixel": [
+        205.74852,
+        118.5425
+      ]
+    },
+    {
+      "id": "EXPO-C",
+      "label": "C",
+      "name": "Northeast Walk",
+      "pixel": [
+        324.28365,
+        134.48351
+      ]
+    },
+    {
+      "id": "EXPO-D",
+      "label": "D",
+      "name": "Central Crossing",
+      "pixel": [
+        204.08376,
+        239.22623
+      ]
+    },
+    {
+      "id": "EXPO-E",
+      "label": "E",
+      "name": "Science Center Walk",
+      "pixel": [
+        140.79045,
+        303.85526
+      ]
+    },
+    {
+      "id": "EXPO-F",
+      "label": "F",
+      "name": "Bioscience Walk",
+      "pixel": [
+        282.32812,
+        315.56919
+      ]
+    },
+    {
+      "id": "EXPO-G",
+      "label": "G",
+      "name": "CAS West Walk",
+      "pixel": [
+        207.82761,
+        366.02821
+      ]
+    },
+    {
+      "id": "EXPO-H",
+      "label": "H",
+      "name": "South Junction",
+      "pixel": [
+        200.54458,
+        427.17375
+      ]
+    },
+    {
+      "id": "EXPO-I",
+      "label": "I",
+      "name": "Engineering Walk",
+      "pixel": [
+        197.26323,
+        538.77552
+      ]
+    },
+    {
+      "id": "EXPO-J",
+      "label": "J",
+      "name": "Engineering III Approach",
+      "pixel": [
+        291.0212,
+        544.21441
+      ]
+    },
+    {
+      "id": "junction-1",
+      "name": "junction-1",
+      "pixel": [
+        160.32624,
+        424.288
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-2",
+      "name": "junction-2",
+      "pixel": [
+        163.66788,
+        383.38894
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-3",
+      "name": "junction-3",
+      "pixel": [
+        168.01594,
+        270.10366
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-4",
+      "name": "junction-4",
+      "pixel": [
+        175.55224,
+        202.65076
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-5",
+      "name": "junction-5",
+      "pixel": [
+        191.43527,
+        534.87388
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-6",
+      "name": "junction-6",
+      "pixel": [
+        211.84966,
+        310.09479
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-7",
+      "name": "junction-7",
+      "pixel": [
+        336.1939,
+        546.82265
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-8",
+      "name": "junction-8",
+      "pixel": [
+        367.51489,
+        572.00155
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-9",
+      "name": "junction-9",
+      "pixel": [
+        383.09656,
+        575.78734
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-10",
+      "name": "junction-10",
+      "pixel": [
+        383.42336,
+        572.07916
+      ],
+      "checkpoint": false
+    },
+    {
+      "id": "junction-11",
+      "name": "junction-11",
+      "pixel": [
+        384.11026,
+        564.54679
+      ],
+      "checkpoint": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "EXPO-A",
+      "to": "junction-4",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-A",
+      "to": "EXPO-B",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-E",
+      "to": "junction-3",
+      "via_pixels": [
+        [
+          144.17655,
+          292.44627
+        ],
+        [
+          146.19354,
+          286.71347
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-E",
+      "to": "junction-2",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-E",
+      "to": "junction-6",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-1",
+      "to": "junction-5",
+      "via_pixels": [
+        [
+          157.56584,
+          458.07316
+        ],
+        [
+          147.35837,
+          531.97563
+        ]
+      ]
+    },
+    {
+      "from": "junction-1",
+      "to": "junction-2",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-1",
+      "to": "EXPO-H",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-2",
+      "to": "EXPO-G",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-3",
+      "to": "junction-4",
+      "via_pixels": [
+        [
+          158.13328,
+          265.9658
+        ]
+      ]
+    },
+    {
+      "from": "junction-3",
+      "to": "EXPO-D",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-3",
+      "to": "junction-6",
+      "via_pixels": [
+        [
+          205.39843,
+          304.19888
+        ]
+      ]
+    },
+    {
+      "from": "junction-4",
+      "to": "EXPO-B",
+      "via_pixels": [
+        [
+          203.54252,
+          124.54737
+        ]
+      ]
+    },
+    {
+      "from": "junction-4",
+      "to": "EXPO-D",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-5",
+      "to": "junction-8",
+      "via_pixels": [
+        [
+          189.64247,
+          571.68776
+        ],
+        [
+          220.94137,
+          574.10103
+        ],
+        [
+          351.74852,
+          581.55693
+        ]
+      ]
+    },
+    {
+      "from": "junction-5",
+      "to": "EXPO-I",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-5",
+      "to": "EXPO-H",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-I",
+      "to": "EXPO-J",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-H",
+      "to": "EXPO-G",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-H",
+      "to": "EXPO-J",
+      "via_pixels": [
+        [
+          218.97557,
+          456.15452
+        ],
+        [
+          226.59756,
+          472.21516
+        ],
+        [
+          237.23312,
+          482.88414
+        ],
+        [
+          254.13134,
+          495.05031
+        ],
+        [
+          269.75105,
+          507.1184
+        ],
+        [
+          281.39465,
+          521.19589
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-H",
+      "to": "junction-7",
+      "via_pixels": [
+        [
+          261.61488,
+          433.49183
+        ],
+        [
+          273.87292,
+          436.25833
+        ],
+        [
+          279.09401,
+          447.29597
+        ],
+        [
+          294.68838,
+          482.12692
+        ],
+        [
+          300.5721,
+          507.2156
+        ],
+        [
+          309.3843,
+          527.66255
+        ],
+        [
+          316.93618,
+          535.2503
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-D",
+      "to": "EXPO-F",
+      "via_pixels": [
+        [
+          275.97296,
+          309.37221
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-D",
+      "to": "EXPO-C",
+      "via_pixels": [
+        [
+          317.71854,
+          140.18723
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-B",
+      "to": "EXPO-C",
+      "via_pixels": [
+        [
+          220.03708,
+          119.49293
+        ],
+        [
+          325.92707,
+          125.44993
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-G",
+      "to": "junction-6",
+      "via_pixels": [
+        [
+          208.1493,
+          355.38428
+        ]
+      ]
+    },
+    {
+      "from": "junction-6",
+      "to": "EXPO-F",
+      "via_pixels": []
+    },
+    {
+      "from": "EXPO-F",
+      "to": "EXPO-C",
+      "via_pixels": [
+        [
+          303.9347,
+          317.34701
+        ],
+        [
+          308.98006,
+          278.34004
+        ],
+        [
+          311.04518,
+          262.39558
+        ],
+        [
+          319.53085,
+          192.94566
+        ],
+        [
+          321.32444,
+          170.99352
+        ]
+      ]
+    },
+    {
+      "from": "EXPO-J",
+      "to": "junction-7",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-7",
+      "to": "junction-8",
+      "via_pixels": [
+        [
+          369.40439,
+          548.8755
+        ]
+      ]
+    },
+    {
+      "from": "junction-8",
+      "to": "junction-10",
+      "via_pixels": [
+        [
+          373.83371,
+          572.22815
+        ]
+      ]
+    },
+    {
+      "from": "junction-9",
+      "to": "junction-10",
+      "via_pixels": []
+    },
+    {
+      "from": "junction-10",
+      "to": "junction-11",
+      "via_pixels": []
+    }
+  ],
+  "reference": "Proposed Expo walkways and ten website checkpoints. Geometry follows the user-approved overlay.",
+  "calibration": "DRAFT. Verify walkway geometry, clearances, scale and orientation on site before enabling motors.",
+  "gps_anchor": null,
+  "navigation": {
+    "cruise_speed_mps": 0.15,
+    "pivot_side_speed_mps": 0.065,
+    "pivot_threshold_degrees": 32,
+    "heading_gain": 0.12,
+    "waypoint_tolerance_m": 0.23,
+    "maximum_fix_age_s": 2.5,
+    "maximum_uncertainty_m": 0.35,
+    "maximum_cross_track_m": 0.5,
+    "app_heartbeat_timeout_s": 5.0,
+    "robot_footprint_radius_m": 0.23
+  }
+}

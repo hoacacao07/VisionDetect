@@ -9,7 +9,9 @@ See docs/DELIVERY_APP.md for assumptions and the future physical interfaces.
 
 import heapq
 import math
+import time
 from dataclasses import dataclass
+from itertools import count
 
 
 def wrap(angle):
@@ -136,38 +138,112 @@ class RouteMap:
                     )
         raise ValueError("No connected path")
 
-    def route_from_position(self, xy, end):
+    def route_from_position(self, xy, end, yaw=0.0):
+        """Return the route the motion controller will follow."""
+        path, points, distance, _ = self.plan_from_position(xy, end, yaw)
+        return path, points, distance
+
+    def plan_from_position(self, xy, end, yaw=0.0):
         """Join the current edge, including after cancellation midway along it.
 
-        Evaluate both directions along that same edge. Starting at a nearby
-        checkpoint instead would cut corners through unapproved ground.
+        Compare estimated travel time to a requested destination. With end=None,
+        choose the nearest checkpoint by path length, using time to break ties.
+        Joining a different edge could cut across unapproved ground.
         """
-        if end not in self.nodes or not self.nodes[end].get("checkpoint", True):
+        nearest_checkpoint = end is None
+        if not nearest_checkpoint and (end not in self.nodes or not self.nodes[end].get("checkpoint", True)):
             raise ValueError("Unknown destination")
         nearest = None
         for edge in self.edges:
             for i, (a, b) in enumerate(zip(edge["points"], edge["points"][1:])):
-                closest, fraction = project_segment(xy, a, b)
+                closest, _ = project_segment(xy, a, b)
                 candidate = (math.dist(xy, closest), edge["id"], i, closest)
                 if nearest is None or candidate[:3] < nearest[:3]:
                     nearest = candidate
-        distance, edge_id, index, closest = nearest
+        # A one-checkpoint map can accept a delivery to its only position.
+        if nearest is None:
+            if nearest_checkpoint:
+                end = self.data["home"]
+            target = self.nodes[end]["xy"]
+            distance = math.dist(xy, target)
+            return [end], [xy, target], distance, distance / self.data["navigation"]["cruise_speed_mps"]
+        _, edge_id, index, closest = nearest
         edge = self.edges[edge_id]
-        alternatives = []
-        for endpoint, prefix in (
-            (edge["from"], [closest] + edge["points"][: index + 1][::-1]),
-            (edge["to"], [closest] + edge["points"][index + 1 :]),
-        ):
-            path, rest, cost = self.shortest(endpoint, end)
-            points = [xy] + prefix + rest[1:]
-            filtered = [points[0]]
-            for point in points[1:]:
-                if math.dist(point, filtered[-1]) > 0.01:
-                    filtered.append(point)
-            length = sum(math.dist(a, b) for a, b in zip(filtered, filtered[1:]))
-            alternatives.append((length, path, filtered))
-        length, path, points = min(alternatives, key=lambda value: value[0])
-        return path, points, length
+        config = self.data["navigation"]
+        speed = config["cruise_speed_mps"]
+        pivot_threshold = math.radians(config["pivot_threshold_degrees"])
+        # An estimate for older maps. Tune with observed skid-steer turns.
+        pivot_rate = config.get("route_pivot_rate_rad_s", 0.35)
+        if not math.isfinite(pivot_rate) or pivot_rate <= 0:
+            raise ValueError("Route pivot rate must be positive")
+
+        def travel(points, heading):
+            """Return estimated driving/turning seconds and departure heading."""
+            seconds = 0.0
+            for a, b in zip(points, points[1:]):
+                length = math.dist(a, b)
+                if length <= 1e-9:
+                    continue
+                direction = math.atan2(b[1] - a[1], b[0] - a[0])
+                turn = abs(wrap(direction - heading))
+                # The follower pivots until the heading is inside its tolerance,
+                # then corrects the remaining angle while it drives forward.
+                seconds += length / speed + max(0.0, turn - pivot_threshold) / pivot_rate
+                heading = direction
+            return seconds, heading
+
+        pending, visited = [], set()
+        order = count()
+
+        def priority(seconds, metres):
+            """Rank deliveries by travel time and returns by path length. The other value breaks ties."""
+            return (metres, seconds) if nearest_checkpoint else (seconds, metres)
+
+        starts = [
+            (edge["from"], edge["points"][: index + 1][::-1]),
+            (edge["to"], edge["points"][index + 1 :]),
+        ]
+        # At a junction, start there once. Its search can take any outgoing edge.
+        if math.dist(closest, edge["points"][0]) <= 1e-9:
+            starts = starts[:1]
+        elif math.dist(closest, edge["points"][-1]) <= 1e-9:
+            starts = starts[1:]
+        tolerance = config["waypoint_tolerance_m"]
+        for endpoint, tail in starts:
+            points = [xy]
+            for point in [closest, *tail]:
+                if math.dist(points[-1], point) > 1e-9:
+                    points.append(point)
+            # The follower skips initial waypoints it already considers reached.
+            first = 1
+            while first < len(points) and math.dist(xy, points[first]) <= tolerance:
+                first += 1
+            cost, heading = travel([xy, *points[first:]], yaw)
+            length = sum(math.dist(a, b) for a, b in zip(points, points[1:]))
+            heapq.heappush(
+                pending, (*priority(cost, length), next(order), endpoint, heading, [endpoint], points)
+            )
+
+        # Approaching the same junction from two directions can cost different
+        # amounts to leave it. Keep each incoming heading as its own state.
+        while pending:
+            first, second, _, node, heading, path, points = heapq.heappop(pending)
+            length, cost = (first, second) if nearest_checkpoint else (second, first)
+            if (node, heading) in visited:
+                continue
+            visited.add((node, heading))
+            if node == end or (nearest_checkpoint and self.nodes[node].get("checkpoint", True)):
+                return path, points, length, cost
+            for neighbour, edge_id, length_m in self.adjacency[node]:
+                leg = self.edges[edge_id]
+                geometry = leg["points"] if leg["from"] == node else leg["points"][::-1]
+                leg_cost, outgoing = travel(geometry, heading)
+                if (neighbour, outgoing) not in visited:
+                    heapq.heappush(pending, (
+                        *priority(cost + leg_cost, length + length_m), next(order),
+                        neighbour, outgoing, [*path, neighbour], [*points, *geometry[1:]],
+                    ))
+        raise ValueError("No connected path")
 
     def path_distance(self, xy):
         """Distance to the nearest approved centreline, in metres."""
@@ -200,8 +276,10 @@ class Pose:
 class RouteMission:
     """One delivery at a time; no vending or unsummoned roaming."""
 
-    def __init__(self, route_map):
-        """Begin idle; copying a map never creates a delivery request."""
+    CANCEL_UNDO_SECONDS = 10.0
+
+    def __init__(self, route_map, clock=time.monotonic):
+        """Use elapsed wall time for the undo window, even in slow Webots runs."""
         self.map = route_map
         self.config = route_map.data["navigation"]
         self.state, self.destination = "idle", None
@@ -210,6 +288,44 @@ class RouteMission:
         self.reason = "Choose a checkpoint to request a delivery"
         self.last_ids = {}
         self.events = []
+        self.returning = False
+        self.cancel_deadline = None
+        self.return_origin_segment = None
+        self.clock = clock
+
+    def _begin_route(self, destination, pose, *, returning=False):
+        """Plan from the current position and heading for deliveries and returns."""
+        self.path, self.points, self.total_m = self.map.route_from_position(
+            (pose.x, pose.y), destination, pose.yaw
+        )
+        self.destination, self.index, self.state = self.path[-1], 1, "en_route"
+        self.return_origin_segment = None
+        self.returning = returning
+        self.reason = (
+            "Heading to the nearest checkpoint" if self.returning
+            else "Following the approved route"
+        )
+
+    def _record_event(self, action, now):
+        """Keep the latest 40 mission changes for the website activity list using controller time."""
+        self.events.append(dict(
+            time_s=round(now, 2), action=action, checkpoint=self.destination, state=self.state
+        ))
+        self.events = self.events[-40:]
+
+    def _lock_cancellation(self, now, wall_now):
+        """Close undo at the deadline, even if the return must wait for safety."""
+        if self.state != "cancel_pending" or wall_now < self.cancel_deadline:
+            return
+        self.cancel_deadline = None
+        self.returning = True
+        # Do not choose a return path from an unrelated walkway if a bad fix
+        # arrives during the countdown. Keep the previous corridor until replan.
+        self.return_origin_segment = self._active_segment()
+        self.state, self.destination = "return_pending", None
+        self.path, self.points, self.index, self.total_m = [], [], 0, 0.0
+        self.reason = "Finding the nearest checkpoint"
+        self._record_event("return_due", now)
 
     def command(self, command, pose, now):
         """Versioned, idempotent commands; TTL prevents delayed old dispatches."""
@@ -231,18 +347,21 @@ class RouteMission:
         ):
             raise ValueError("Command expired")
         action = command.get("action")
+        wall_now = self.clock()
+        self._lock_cancellation(now, wall_now)
         if action == "dispatch":
-            if self.state in ("en_route", "paused"):
+            if self.state == "cancel_pending":
+                raise ValueError("Wait for the cancellation countdown to finish")
+            if not self.returning and self.state in ("en_route", "paused"):
                 raise ValueError("Cancel the active delivery before choosing another")
-            if pose is None or self.localization_fault(pose, now):
+            if self.localization_fault(pose, now):
                 raise ValueError("A fresh, accurate position is required to dispatch")
             destination = command.get("checkpoint")
-            path, points, length = self.map.route_from_position(
-                (pose.x, pose.y), destination
-            )
-            self.path, self.points, self.total_m = path, points, length
-            self.destination, self.index, self.state = destination, 1, "en_route"
-            self.reason = "Following the approved route"
+            stop = self.map.nodes.get(destination)
+            if stop is None or not stop.get("checkpoint", True):
+                raise ValueError("Unknown destination")
+            # A valid new dispatch replaces a pending or active automatic return.
+            self._begin_route(destination, pose)
         elif action == "pause":
             if self.state != "en_route":
                 raise ValueError("No moving delivery to pause")
@@ -250,27 +369,38 @@ class RouteMission:
         elif action == "resume":
             if self.state != "paused":
                 raise ValueError("No paused delivery to resume")
-            self.state, self.reason = "en_route", "Following the approved route"
+            self.state = "en_route"
+            self.reason = (
+                "Heading to the nearest checkpoint" if self.returning
+                else "Following the approved route"
+            )
+        elif action == "undo_cancel":
+            if self.state != "cancel_pending":
+                raise ValueError("The cancellation undo window has closed")
+            # Preserve the original route and waypoint so progress is not lost.
+            self.cancel_deadline = None
+            self.state, self.reason = "en_route", "Delivery resumed"
         elif action == "cancel":
-            if self.state not in ("en_route", "paused"):
+            if self.returning or self.state not in ("en_route", "paused"):
                 raise ValueError("No active delivery to cancel")
-            self.state, self.reason = "cancelled", "Delivery cancelled; waiting safely"
+            self.cancel_deadline = wall_now + self.CANCEL_UNDO_SECONDS
+            self.state, self.reason = "cancel_pending", "Cancelled; waiting for undo"
         else:
             raise ValueError("Unknown action")
         result = dict(request_id=request_id, accepted=True, state=self.state)
         self.last_ids[request_id] = (dict(command), result)
         if len(self.last_ids) > 256:
             del self.last_ids[next(iter(self.last_ids))]
-        self.events.append(
-            dict(
-                time_s=round(now, 2),
-                action=action,
-                checkpoint=self.destination,
-                state=self.state,
-            )
-        )
-        self.events = self.events[-40:]
+        self._record_event(action, now)
         return result
+
+    def _active_segment(self):
+        """Bound motion to the current leg, including the initial join."""
+        if self.state == "return_pending":
+            return self.return_origin_segment
+        if self.state in ("en_route", "paused", "cancel_pending") and 0 < self.index < len(self.points):
+            return self.points[self.index - 1], self.points[self.index]
+        return None
 
     def localization_fault(self, pose, now):
         """Position uncertainty must fit the path; GPS alone may not meet this."""
@@ -294,6 +424,12 @@ class RouteMission:
             > self.config["maximum_cross_track_m"]
         ):
             return "outside_approved_path"
+        segment = self._active_segment()
+        if segment:
+            xy = (pose.x, pose.y)
+            closest, _ = project_segment(xy, *segment)
+            if math.dist(xy, closest) > self.config["maximum_cross_track_m"]:
+                return "outside_active_route_segment"
         if (
             self.map.available_clearance((pose.x, pose.y))
             < pose.uncertainty_m + self.config["robot_footprint_radius_m"]
@@ -303,14 +439,16 @@ class RouteMission:
 
     def intent(self, pose, now, connection_ok=True):
         """Compute differential wheel requests; never skip path bend vertices."""
-        hold = dict(
-            left_mps=0.0, right_mps=0.0, turning=False, state="STOP", reason=self.reason
-        )
-        if self.state != "en_route":
-            return hold
+        self._lock_cancellation(now, self.clock())
+        hold = dict(left_mps=0.0, right_mps=0.0, turning=False, state="STOP")
+        if self.state not in ("en_route", "return_pending"):
+            return dict(hold, reason=self.reason)
         fault = self.localization_fault(pose, now)
         if fault or not connection_ok:
             return dict(hold, reason=fault or "app_connection_lost")
+        if self.state == "return_pending":
+            self._begin_route(None, pose, returning=True)
+            self._record_event("return_started", now)
         here = (pose.x, pose.y)
         # Advance only near each vertex. The robot must actually reach a turn;
         # a lookahead that jumps multiple vertices can cut across the lawn.
@@ -321,16 +459,17 @@ class RouteMission:
         ):
             self.index += 1
         if self.index >= len(self.points):
-            self.state, self.reason = "arrived", "Arrived; waiting at the checkpoint"
-            self.events.append(
-                dict(
-                    time_s=round(now, 2),
-                    action="arrived",
-                    checkpoint=self.destination,
-                    state=self.state,
-                )
+            self.state = "returned" if self.returning else "arrived"
+            self.reason = (
+                "Reached a checkpoint after cancellation" if self.returning
+                else "Arrived; waiting at the checkpoint"
             )
+            self._record_event(self.state, now)
             return dict(hold, reason=self.reason)
+        # The join or bend may have advanced the active segment this tick.
+        fault = self.localization_fault(pose, now)
+        if fault:
+            return dict(hold, reason=fault)
         target = self.points[self.index]
         error = wrap(math.atan2(target[1] - pose.y, target[0] - pose.x) - pose.yaw)
         cfg = self.config
@@ -352,7 +491,7 @@ class RouteMission:
             right_mps=speed + correction,
             turning=False,
             state="MOVE",
-            reason="Following the approved route",
+            reason=self.reason,
         )
 
     def snapshot(self, pose):
@@ -370,6 +509,12 @@ class RouteMission:
             state=self.state,
             destination=self.destination,
             reason=self.reason,
+            returning=self.returning,
+            return_checkpoint=self.destination if self.returning else None,
+            cancel_undo_remaining_s=(
+                max(0.0, self.cancel_deadline - self.clock())
+                if self.cancel_deadline is not None else None
+            ),
             route_nodes=self.path,
             route_pixels=[self.map.to_pixel(p) for p in self.points],
             remaining_m=round(remaining, 2),

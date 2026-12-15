@@ -1,10 +1,9 @@
 # Editable physical configuration
 
-Delivery additions: `delivery_map.json` defines checkpoint IDs, connected path
+Delivery additions: `expo_delivery_map.json` defines checkpoint IDs, connected path
 polylines, assumed scale/widths and route limits. `delivery_hardware.json` defines
 the Waveshare AT port, GNSS uncertainty and measured map/heading verification.
-False/null defaults must be calibrated before physical driving. Test-only modem
-latency/GNSS errors are in `webots_delivery.json`, excluded from Pi transfers.
+False/null defaults must be calibrated before physical driving. Keep the Pi clock synchronized for GNSS validation.
 See `docs/DELIVERY_APP.md` for units, component roles and the app command API.
 
 JSON files remain strict JSON; comments here explain the fields without adding

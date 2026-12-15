@@ -13,7 +13,7 @@ import secrets
 import threading
 import time
 from http.server import BaseHTTPRequestHandler
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from .server import LocalDetectionServer
 
 
@@ -21,37 +21,24 @@ class MissionMailbox:
     """Bounded idempotent command delivery and a detached dashboard snapshot."""
 
     def __init__(
-        self, route_map, port=8891, latency_s=0.0, ttl_s=3.0, camera_port=8881
+        self, route_map, port=8891, ttl_s=3.0, camera_port=8879
     ):
         """Create bounded queues and a fresh token, without opening a network port."""
         if not isinstance(port, int) or not 1 <= port <= 65535:
             raise ValueError("App port must be from 1 to 65535")
-        if (
-            not math.isfinite(latency_s)
-            or latency_s < 0
-            or not math.isfinite(ttl_s)
-            or ttl_s <= 0
-        ):
-            raise ValueError(
-                "Command delay must be nonnegative and expiry must be positive"
-            )
-        self.map, self.port, self.latency_s, self.ttl_s = (
-            route_map,
-            port,
-            latency_s,
-            ttl_s,
-        )
+        if not math.isfinite(ttl_s) or ttl_s <= 0:
+            raise ValueError("Command expiry must be positive")
+        self.map, self.port, self.ttl_s = route_map, port, ttl_s
         self.camera_port = camera_port
+        # A delivery budget starts once per accepted order. Waiting at a stop,
+        # retries, heartbeats and the cancel undo window never restart it.
+        self.dispatched_at = None
         self.lock = threading.RLock()
         self.token = secrets.token_urlsafe(24)
         self.now, self.last_heartbeat = 0.0, -math.inf
         self.pending, self.receipts = [], {}
         self.status = dict(ready=False, message="Loading camera, model and firmware")
         self.published_at = time.monotonic()
-
-    def online(self):
-        """Physical reachability is demonstrated by recent app heartbeats."""
-        return True
 
     def remaining_ttl(self, value):
         """Reject network-delayed commands, including time before HTTP arrival.
@@ -79,11 +66,8 @@ class MissionMailbox:
         with self.lock:
             if value.get("action") == "heartbeat":
                 self.remaining_ttl(value)
-                if self.online():
-                    self.last_heartbeat = self.now
+                self.last_heartbeat = self.now
                 return dict(accepted=True)
-            if not self.online():
-                raise ValueError("App connection is unavailable")
             request_id = value.get("request_id")
             if not isinstance(request_id, str) or not 1 <= len(request_id) <= 100:
                 raise ValueError("request_id is required")
@@ -92,6 +76,7 @@ class MissionMailbox:
                 "pause",
                 "resume",
                 "cancel",
+                "undo_cancel",
             }:
                 raise ValueError("Invalid command version or action")
             allowed = {
@@ -112,10 +97,18 @@ class MissionMailbox:
                 if old["command"] != value:
                     raise ValueError("request_id conflict")
                 return dict(old, duplicate=True)
+            if value["action"] in ("dispatch", "resume", "undo_cancel"):
+                nav = self.status.get("navigation") or {}
+                if nav.get("motors_enabled") is not True:
+                    raise ValueError("Motor-disabled run. Orders are unavailable.")
+                if "session_time_limit" in nav.get("safety_overrides", []):
+                    raise ValueError("Delivery time limit reached. Inspect and restart the controller.")
+                if not self.status.get("ready") or time.monotonic() - self.published_at > 3:
+                    raise ValueError("Controller status unavailable or stale")
             if len(self.pending) >= 32:
                 raise ValueError("Command queue is full")
             command = dict(value, expires_at_s=self.now + self.remaining_ttl(value))
-            self.pending.append((self.now + self.latency_s, command))
+            self.pending.append(command)
             receipt = dict(
                 command=copy.deepcopy(value), request_id=request_id, status="queued"
             )
@@ -131,13 +124,14 @@ class MissionMailbox:
         """Run on the navigation thread, never on a browser request thread."""
         with self.lock:
             self.now = now
-            remaining = []
-            for due, command in self.pending:
-                if not self.online() or due > now:
-                    remaining.append((due, command))
-                    continue
+            connected = now - self.last_heartbeat <= self.map.data["navigation"]["app_heartbeat_timeout_s"]
+            for command in self.pending:
                 try:
+                    if not connected and command["action"] not in ("pause", "cancel"):
+                        raise ValueError("App connection lost. Request a fresh delivery.")
                     result = mission.command(command, pose, now)
+                    if command["action"] == "dispatch" and not result.get("duplicate"):
+                        self.dispatched_at = now
                     self.receipts[command["request_id"]].update(
                         status="accepted", result=result
                     )
@@ -145,12 +139,8 @@ class MissionMailbox:
                     self.receipts[command["request_id"]].update(
                         status="rejected", error=str(error)
                     )
-            self.pending = remaining
-            return (
-                self.online()
-                and now - self.last_heartbeat
-                <= self.map.data["navigation"]["app_heartbeat_timeout_s"]
-            )
+            self.pending.clear()
+            return connected
 
     def publish(self, status):
         """Dashboard readers cannot mutate an in-progress controller decision."""
@@ -163,11 +153,31 @@ class MissionMailbox:
         with self.lock:
             return dict(
                 copy.deepcopy(self.status),
+                map_id=self.map.data.get("map_id"),
                 receipts=copy.deepcopy(list(self.receipts.values())[-40:]),
                 control_snapshot_age_s=round(time.monotonic() - self.published_at, 3),
                 controller_time_s=round(self.now, 2),
                 server_time_ms=round(time.time() * 1000),
             )
+
+    def preview_route(self, checkpoint):
+        """Run the dispatch planner on published telemetry without queueing motion."""
+        with self.lock:
+            status = self.status
+            pose = (status.get("mission") or {}).get("pose")
+            if (not status.get("ready") or not status.get("connection_ok")
+                    or status.get("localization_fault") or not pose
+                    or time.monotonic() - self.published_at > 3):
+                raise ValueError("Waiting for a reliable robot position")
+        _, points, distance, seconds = self.map.plan_from_position(
+            (pose["x_m"], pose["y_m"]), checkpoint, pose["yaw_rad"]
+        )
+        return dict(
+            checkpoint=checkpoint,
+            route_pixels=[self.map.to_pixel(point) for point in points],
+            distance_m=distance,
+            estimated_seconds=seconds,
+        )
 
 
 def start_mission_server(service):
@@ -206,11 +216,18 @@ def start_mission_server(service):
             """Serve robot data/session metadata; never HTML/CSS/JavaScript."""
             if self.headers.get("Host") != authority:
                 return self.reply(403, dict(error="Use the printed loopback address"))
-            path = urlsplit(self.path).path
+            url = urlsplit(self.path)
+            path = url.path
             if path == "/api/state":
                 return self.reply(200, service.snapshot())
             if path == "/api/map":
                 return self.reply(200, service.map.data)
+            if path == "/api/route-preview":
+                checkpoint = parse_qs(url.query).get("checkpoint", [""])[0]
+                try:
+                    return self.reply(200, service.preview_route(checkpoint))
+                except ValueError as error:
+                    return self.reply(409, dict(error=str(error)))
             if path == "/api/session":
                 return self.reply(
                     200,
@@ -246,7 +263,7 @@ def start_mission_server(service):
                 if (
                     isinstance(value, dict)
                     and value.get("action")
-                    in {"dispatch", "pause", "resume", "cancel", "heartbeat"}
+                    in {"dispatch", "pause", "resume", "cancel", "undo_cancel", "heartbeat"}
                     and "sent_at_unix_ms" not in value
                 ):
                     raise ValueError(

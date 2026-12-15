@@ -13,15 +13,11 @@
 #pragma once
 #include <stdint.h>
 
-// ---- L298N #1 = LEFT pair, L298N #2 = RIGHT pair -------------------------
-// Each side's two motors share one set of signals: wire the ESP32 EN pin to
-// BOTH ENA and ENB of that side's L298N, IN1 to IN1+IN3, IN2 to IN2+IN4.
-// Add a 10 kOhm pull-down from each EN pin to GND so motors stay off while the
-// ESP32 boots (pins float until setup() runs).
-constexpr uint8_t PIN_LEFT_EN = 25;    // PWM (LEDC)
+// One MDD3A per side. Each motor gets a separate output channel.
+// Feed both A logic inputs from IN1 and both B logic inputs from IN2.
+// Use external pull-downs on all four signals during reset. Never join outputs.
 constexpr uint8_t PIN_LEFT_IN1 = 26;
 constexpr uint8_t PIN_LEFT_IN2 = 27;
-constexpr uint8_t PIN_RIGHT_EN = 13;   // PWM (LEDC)
 constexpr uint8_t PIN_RIGHT_IN1 = 32;
 constexpr uint8_t PIN_RIGHT_IN2 = 33;
 

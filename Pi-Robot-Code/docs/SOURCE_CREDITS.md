@@ -87,9 +87,9 @@ The user supplied the component-table image used for config/hardware.json. No ne
 
 US-100 operating mode and 3V/5V support: [Adafruit product reference](https://www.adafruit.com/product/4019) and [pinout guide](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts). The existing project pulse-width driver is reused; no third-party driver source was copied.
 
-Motor/logic supply separation: [STMicroelectronics L298 datasheet](https://www.st.com/resource/en/datasheet/l298.pdf). Module jumper wiring remains board-specific and needs verification.
+[Cytron MDD3A direction and braking](https://cdn.robotshop.com/media/c/cyt/rb-cyt-260/pdf/cytron-3a-4-16v-dual-channel-dc-motor-driver-datasheet.pdf#page=4)
 
-Planned peripherals: [Waveshare SIM7600G-H HAT reference](https://www.waveshare.com/sim7600g-h-4g-hat-b.htm), [Arducam IMX708 wide reference](https://www.arducam.com/arducam-12mp-imx708-autofocus-120-dfov-camera-module-3-with-hdr-mode-and-pdaf-function-for-raspberry-pi.html), and [Thermaltake SWAFAN EX12 reference](https://thermaltake.com/products/swafan-ex12-rgb-pc-cooling-fan-tt-premium-edition-3-pack). These do not identify the exact unspecified board variants or establish a power budget.
+[Waveshare SIM7600G-H](https://www.waveshare.com/wiki/SIM7600G-H_4G_HAT) and [Arducam IMX708](https://www.arducam.com/).
 
 Pi setup uses [official PyTorch CPU wheels](https://download.pytorch.org/whl/cpu) and Raspberry Pi OS Picamera2 bindings. Local tests use [pytest](https://github.com/pytest-dev/pytest) (MIT). Optional native parser checks use [GCC](https://gcc.gnu.org/) only as a development compiler; no compiled host test program is shipped as ESP32 firmware.
 

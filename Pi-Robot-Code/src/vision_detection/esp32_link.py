@@ -110,6 +110,7 @@ class LinkState:
     wheel_speeds_mps: tuple = ()
     emergency_mask: int = 0
     emergency_status_age_s: float = None
+    wheel_feedback_age_s: float = None
 
     @property
     def travel_m(self):
@@ -231,13 +232,27 @@ class Esp32Link:
             if not self.stop_event.is_set():
                 self.error = error
 
+    def _latch_reset(self):
+        """Called with the history lock held. Only a new session may re-arm."""
+        self.error = RuntimeError(
+            "ESP32 restarted or clock regressed. Re-establish heading and "
+            "wheel odometry before restarting the robot program."
+        )
+        self.history.clear()
+        self.wheel_feedback = None
+        self.emergency_feedback = None
+
     def handle_line(self, line):
         """Store one telemetry line; keep diagnostics; count anything else."""
         line = line.strip()
-        if not line:
+        if not line or self.error:
             return
         if line.startswith("#"):
             self.last_diagnostic = line[1:].strip()
+            if self.last_diagnostic.startswith(("esp32_robot booting", "esp32_robot ready")):
+                with self.lock:
+                    if self.history:
+                        self._latch_reset()
             return
         if line.startswith("E,"):
             try:
@@ -267,11 +282,11 @@ class Esp32Link:
             return
         with self.lock:
             if self.history and telemetry.esp_ms <= self.history[-1].telemetry.esp_ms:
-                # ESP32 rebooted (or repeated a line): travel restarted, so
-                # older samples cannot be compared with new ones.
-                self.history.clear()
-                self.wheel_feedback = None
-                self.emergency_feedback = None
+                # Ignore duplicate frames without refreshing telemetry. A
+                # backward clock invalidates the mission's orientation origin.
+                if telemetry.esp_ms < self.history[-1].telemetry.esp_ms:
+                    self._latch_reset()
+                return
             self.history.append(self._derive(telemetry))
             while (
                 self.history
@@ -357,6 +372,7 @@ class Esp32Link:
             wheel_speeds_mps=speeds,
             emergency_mask=emergency[1] if emergency else 0,
             emergency_status_age_s=now - emergency[0] if emergency else None,
+            wheel_feedback_age_s=now - feedback["received_at"] if feedback else None,
         )
 
     def odometry_at(self, timestamp, maximum_gap_s=0.25):
@@ -407,12 +423,16 @@ class Esp32Link:
     def request_emergency_release(self):
         """Request only; ESP32 retains final authority and does not start motors."""
         with self.write_lock:
+            if self.error:
+                return
             self.sequence = (self.sequence + 1) & 0xFFFF
             self.serial.write(f"R,{self.sequence}\n".encode("ascii"))
 
     def send_speed(self, left_mps, right_mps):
         """Send one command and return its sequence number. Call every tick."""
         with self.write_lock:
+            if self.error:
+                left_mps = right_mps = 0.0
             self.sequence = (self.sequence + 1) & 0xFFFF
             self.serial.write(encode_command(self.sequence, left_mps, right_mps))
             return self.sequence

@@ -9,6 +9,21 @@ number of decimal places. The navigation caller must supply an uncertainty.
 """
 
 import math
+import re
+from datetime import datetime
+
+
+def fix_timestamp(date, utc):
+    """Parse CGPSINFO DDMMYY and HHMMSS[.fraction] before comparing fixes."""
+    if not re.fullmatch(r"[0-9]{6}", date) or not re.fullmatch(
+        r"[0-9]{6}(?:\.[0-9]+)?", utc
+    ):
+        raise ValueError("Invalid GNSS date or UTC")
+    # datetime also rejects impossible calendar dates and times. Store whole
+    # microseconds so different spellings of one instant cannot renew its age.
+    seconds, _, fraction = utc.partition(".")
+    stamp = datetime.strptime(date + seconds, "%d%m%y%H%M%S")
+    return stamp.replace(microsecond=int((fraction + "000000")[:6]))
 
 
 def _coordinate(text, hemisphere, latitude):
@@ -41,6 +56,7 @@ def parse_cgpsinfo(line):
         return None
     latitude = _coordinate(fields[0], fields[1], True)
     longitude = _coordinate(fields[2], fields[3], False)
+    fix_timestamp(fields[4], fields[5])
     speed = float(fields[7]) * 0.514444 if fields[7] else None
     if speed is not None and (not math.isfinite(speed) or speed < 0):
         raise ValueError("Invalid GNSS speed")

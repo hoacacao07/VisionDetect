@@ -10,7 +10,7 @@
     "configured_maximum_range_m": 4.0
   },
   "wheel_feedback": {
-    "modules": "Photo interrupter modules, exact model unknown",
+    "modules": "Waveshare #12225",
     "quantity": 4,
     "enabled": false,
     "pulses_per_wheel_revolution": null,
@@ -22,7 +22,7 @@
       39
     ],
     "odometry_source": "command_estimate",
-    "implementation": "four single-channel rising-edge ISR counters; direction inferred from motor drive; simulation enabled separately"
+    "implementation": "Rising edges per wheel, direction inferred from drive command"
   },
   "camera": {
     "model": "Arducam IMX708 Camera V3",
@@ -41,25 +41,26 @@
       "output_v": 5.1,
       "label_current_a": 5,
       "continuous_output_verified": false,
-      "input_voltage_rating_verified": false
+      "input_voltage_rating_verified": false,
+      "model": "Yahboom 6000400431"
     },
     "motor_regulator": {
       "output_v": 6,
-      "label_current_a": 10,
+      "label_current_a": 11,
       "continuous_output_verified": false,
-      "input_voltage_rating_verified": false
+      "input_voltage_rating_verified": false,
+      "model": "Pololu D42V110F6"
     },
     "peripheral_regulator": {
       "output_v": 5,
-      "label_current_a": 1,
+      "label_current_a": 5,
       "continuous_output_verified": false,
-      "input_voltage_rating_verified": false
+      "input_voltage_rating_verified": false,
+      "model": "Yahboom 6000400431"
     },
     "motor_driver": {
-      "model": "L298N",
-      "quantity": 2,
-      "five_volt_regulator_jumper": "removed",
-      "logic_supply": "separate_regulated_5v"
+      "model": "Cytron MDD3A",
+      "quantity": 2
     },
     "rails_measured_under_load": false,
     "motor_model_calibrated": false,
@@ -74,19 +75,14 @@
       "gps_antenna_quantity": 1,
       "lte_antenna_quantity": 1
     },
-    "fans": {
-      "model": "Thermaltake SWAFAN EX12",
-      "quantity": 2,
-      "controlled_by_software": false,
-      "voltage_current_and_controller_verified": false
-    },
     "motors": {
-      "model": "Yellow TT DC gear motor",
+      "model": "DFRobot FIT0489-B 6V 40 RPM",
       "quantity": 4
     },
     "wheels": {
       "quantity": 4,
-      "nominal_diameter_mm": 65
+      "nominal_diameter_mm": 72,
+      "model": "goBILDA Hogback 3626-0014-0072"
     },
     "imu": {
       "model": "MPU-6050 GY-521",
@@ -102,7 +98,15 @@
       "quantity": 1
     },
     "main_power_switch_quantity": 1,
-    "fuse_holder_quantity": 1
+    "fuse_holder_quantity": 1,
+    "cooler": {
+      "model": "Raspberry Pi 5 Active Cooler",
+      "quantity": 1
+    },
+    "hubs": {
+      "model": "goBILDA 1309-0016-1006",
+      "quantity": 4
+    }
   },
   "steering": {
     "pivot_test_verified": false,

@@ -1,3 +1,5 @@
+**First restore the model at the repository root with install_model.py. See the root README.**
+
 # Raspberry Pi component code
 
 This is the Pi deployment package. It contains real camera/CV/navigation code,
@@ -30,8 +32,9 @@ Read WIRING.md first. Physical drive readiness and calibration remain unset;
 the default robot command is a dry run, with motors held at zero. The ESP32
 retains local ultrasonic braking and a command-loss watchdog. The new
 delivery_robot.py adds the robot API, checkpoint routing and Waveshare GNSS.
-Read docs/DELIVERY_APP.md: map/heading/localization calibration and the modem
-port are intentionally unset. Photo feedback stays disabled until measured.
+The default Expo map is config/expo_delivery_map.json. See docs/DELIVERY_APP.md
+for map, heading, and localization calibration and selection of the modem port.
+Photo feedback stays disabled until measured.
 Start the integrated dry run with bash pi/start_delivery.sh. Read
 docs/HARDWARE_HANDOFF.md for every fixed component and the arrival/setup order.
 

@@ -35,9 +35,8 @@ def load_settings(path=DEFAULT_SETTINGS_PATH):
                 raise ValueError(f"{name} must be a positive integer")
         if type(camera["index"]) is not int or camera["index"] < 0:
             raise ValueError("camera.index must be a non-negative integer")
-        if camera.get("driver", "opencv") not in ("opencv", "picamera2", "sim"):
-            # "sim" renders frames from sim/render_scene.py (simulation only).
-            raise ValueError("camera.driver must be opencv, picamera2 or sim")
+        if camera.get("driver", "opencv") not in ("opencv", "picamera2"):
+            raise ValueError("camera.driver must be opencv or picamera2")
         if camera.get("backend", "auto") not in (
             "auto",
             "dshow",
@@ -55,7 +54,7 @@ def load_settings(path=DEFAULT_SETTINGS_PATH):
             raise ValueError(
                 "camera.source must be null, a non-negative index, or a non-empty URL/device path"
             )
-        if camera.get("driver") in ("picamera2", "sim") and source is not None:
+        if camera.get("driver") == "picamera2" and source is not None:
             raise ValueError("Picamera2 uses camera.index; set camera.source to null")
         for key, default in (("startup_timeout_s", 10), ("maximum_frame_age_s", 2)):
             value = camera.get(key, default)

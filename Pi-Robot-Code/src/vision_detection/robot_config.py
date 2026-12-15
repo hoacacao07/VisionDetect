@@ -67,6 +67,7 @@ def load_robot_settings(path=DEFAULT_ROBOT_SETTINGS_PATH):
             "maximum_acceleration_mps2",
             "maximum_deceleration_mps2",
             "maximum_session_s",
+            "maximum_delivery_s",
         ):
             _positive("control", name, control[name])
         if 1 / control["rate_hz"] > ESP32_COMMAND_TIMEOUT_S / 2:

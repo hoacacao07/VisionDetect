@@ -29,7 +29,7 @@ def main():
         "--camera-settings", type=Path, default=PROJECT / "config/cameras/robot.json"
     )
     parser.add_argument(
-        "--map", type=Path, default=PROJECT / "config/delivery_map.json"
+        "--map", type=Path, default=PROJECT / "config/expo_delivery_map.json"
     )
     parser.add_argument(
         "--hardware-settings",
@@ -37,8 +37,9 @@ def main():
         default=PROJECT / "config/delivery_hardware.json",
     )
     args = parser.parse_args()
-    session = PhysicalDeliverySession(args.map, args.hardware_settings)
     try:
+        # Load the physical route/modem configuration before opening devices.
+        session = PhysicalDeliverySession(args.map, args.hardware_settings)
         run_robot(
             load_settings(args.camera_settings),
             load_robot_settings(),

@@ -22,10 +22,7 @@ Extract Website-Code separately on the laptop. Install Python 3, then run
 CV model or JavaScript build tools are needed. Edit `website.json` for its ports.
 
 Open **http://127.0.0.1:8890**. The detailed camera page is **/cv** on that website.
-`python server.py --preview --test-controls` shows a labelled preview with no
-connected robot and no fabricated motion/video. Test switches are available only
-for preview or a simulation connection explicitly started with `--test-controls`.
-Physical robot APIs reject test actions.
+`python server.py --preview` shows a labelled preview without a connected robot.
 
 ## Physical Pi connection
 
@@ -59,86 +56,66 @@ The APIs bind to loopback. LTE may require a private VPN/remote-access arrangeme
 because of carrier inbound restrictions. Public hosting, carrier credentials,
 multi-user accounts and a real carrier connection are not silently configured.
 
-## Webots test
-
-Use **Start Delivery App Simulation.cmd** externally from the robot test folder.
-Webots runs robot logic/data APIs; after it launches, the external laptop helper
-starts the website as a different process. The simulated robot API is 8891 and
-its camera API is 8881. The website remains 8890. You can also start the website
-manually with `python server.py --test-controls` from its own folder.
-
-VS Code is an editor only. Component code never imports/starts Website-Code.
-The campus scene does not reset a delivery every 30 seconds. Select a stop,
-dispatch, pause/resume/cancel and wait for arrival. The robot waits afterward.
-Vending, payments, dispensing and idle autonomous roaming remain future work.
-
-Earlier Windows Application Control errors (4551) were followed by a successful
-ordinary launch, with no security changes. One website-controlled delivery to H,
-including pause/resume and Waveshare-adapter GPS tracking, has now completed.
-See DELIVERY_VALIDATION.md for its scope and remaining checks.
-
 ## Map, Waveshare and settings
 
-delivery_map.json traces the user's red routes and eleven cyan marks. A-K are
-stops; L/M are internal junctions. Names, home J, 0.1 m/pixel, 2.4 m path widths
-and a short lower-west route gap are editable assumptions. There is no invented
-G-H shortcut. gps_anchor remains null until an actual survey.
+**config/expo_delivery_map.json** is the default route template. It includes
+ten Expo checkpoints, including Engineering Walk as the starting point, and
+the walkway connectors shown on the website. It has approximate scale, path
+width and geometry. The GPS anchor is unset. Survey the route and verify
+clearance and localization accuracy before enabling drive.
 
-The website's preview-map.json is a drawing fallback only. The robot owns the
-authoritative graph, route planner and position estimate. Website-Code contains
-no localization, CV, serial, GPIO or motor implementation.
+**config/delivery_map.json** remains available as the previous draft graph.
+Use **bash pi/start_delivery.sh --map config/delivery_map.json** to select it
+for an existing installation. The bundled Expo website dispatches to the
+new Expo graph. The Pi owns the graph it uses to plan and drive a route.
 
-The Waveshare SIM7600G-H HAT supplies AT+CGPSINFO fixes and OS-managed LTE IP.
-The ESP32 remains the independent motor/sensor controller. Simulated and physical
-code share the AT reader, GNSS/wheel/gyro localizer, mission, policy and firmware;
-test adapters substitute inputs/physics/transport, not navigation algorithms.
+The Waveshare SIM7600G-H supplies AT+CGPSINFO fixes and Raspberry Pi OS uses
+the configured LTE IP connection. The ESP32 is the dedicated motor and sensor
+controller. See [wiring](../WIRING.md) and [hardware setup](HARDWARE_HANDOFF.md).
+The firmware targets two Cytron MDD3A boards. Verify the new wiring before powering the motors.
 
-The 0.10 m virtual GNSS fixture is optimistic for software testing, not a device
-accuracy claim. The 3 m uncertainty test stops narrow-path travel. The physical
-default is a 3 m assumption with verification flags false. Decimal GPS digits
-do not prove accuracy; gyro heading is relative, not absolute north. If measured
-localization does not fit the path margin, driving remains blocked. Do not shrink
-an uncertainty value simply to bypass a refusal.
+Route speeds and tolerances live in the route map. The planner estimates
+travel time using distance, heading, and turning before dispatching. Obstacles
+and loss of localization still take priority over the plan. Edit safety
+settings in **config/robot_navigation.json** and modem/verification settings in
+**config/delivery_hardware.json**. Keep physical readiness flags false until
+the relevant measurements pass.
 
-Route speeds/tolerances are in delivery_map.json. Obstacle clearances, ramps and
-the 600 s session limit remain in robot_navigation.json. delivery_hardware.json
-contains robot_api_port, modem settings and measured map/heading verification.
-Test-only GNSS/network assumptions are in webots_delivery.json, excluded from
-component transfers. ESP32 emergency constants retain their firmware header.
+## Cancel and redirect a delivery
 
-## All fixed components
-
-All 19 types/quantities are listed in config/hardware.json and the website's
-coverage panel. The Pi/ESP32 software runs in the test harness; TT motors,
-wheels/L298N outputs, three US-100 sensors, MPU-6050, four photo pulse streams
-and IMX708 RGB optics have editable mechanical/input assumptions. Physical photo
-feedback remains disabled until actual discs/slots/voltages are measured; the
-test assumes 20 slots/revolution.
-
-The SEMENERG 12V 6Ah battery, three regulators, two SWAFAN EX12 fans, switch and
-fuse holder assume correct wiring/power. Supply interruption is a fixture, not
-an electrical discharge/BMS/current/thermal simulation. No fan PWM/tach interface
-was specified, so none was invented. GPS/LTE antennas have fix/link-loss fixtures,
-not RF/satellite emulation. Physical power, braking, cooling and stability still
-require verification.
+**Cancel delivery** holds the robot and turns into **Resume delivery** with a
+10-second countdown. Click it before time expires to continue the original
+order. Otherwise, it routes from its current position to the nearest checkpoint
+by approved path distance. Once time expires, a new
+checkpoint request can supersede the return. Any movement still requires a
+fresh position and app link.
 
 ## Command contract and sources
 
 The website uses a browser-session token separate from the Pi token. Its laptop
 bridge retains the Pi token privately and forwards an intentional command once.
-The Pi accepts versioned dispatch/pause/resume/cancel/heartbeat messages with a
+The Pi accepts versioned dispatch/pause/resume/cancel/undo_cancel/heartbeat messages with a
 unique request_id and fresh sent_at_unix_ms aligned to Pi server time. Queue TTL
 is 3 s, heartbeat timeout 5 s; queues are bounded, conflicting IDs rejected and
 receipts distinguish queued/accepted/rejected. No old motion request is silently
 replayed after disconnect/restart. State includes pose uncertainty, route,
 mission, wheel estimates, safety and snapshot age.
 
-Map/website/integration are project-authored, based on the user-provided Google
-Maps planning image. No new detector was trained. Existing YOLOE/Ultralytics,
-camera/library and Cyberbotics asset credits remain in SOURCE_CREDITS.md and
-simulation/README.md. Website-Code has its own CREDITS.md and LICENSE.
+The Expo route uses OpenStreetMap footways and user-supplied route and checkpoint
+annotations. See [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+and [project source credits](SOURCE_CREDITS.md) for data and YOLOE provenance.
+Website-Code has its own CREDITS.md and LICENSE.
 
 - https://www.waveshare.com/wiki/SIM7600G-H_4G_HAT
 - https://pyserial.readthedocs.io/en/latest/pyserial_api.html
 - https://docs.python.org/3/library/http.server.html
 - https://docs.python.org/3/library/urllib.request.html
+
+## Delivery limits and recovery
+
+- Synchronize the Pi clock before starting GNSS. Live modem times must advance and match UTC within the configured fix age (2.5 seconds by default, with 0.5 seconds of future clock tolerance). Missing fixes and large jumps stop navigation. Check alignment and actual GPS uncertainty if the robot holds position.
+- A route must stay near its active segment. A position on another path cannot authorize a shortcut. Keep the operator with the robot.
+- In config/robot_navigation.json, control.maximum_delivery_s allows 3600 seconds from accepted dispatch. Idle time before dispatch does not count. Waiting, cancel undo and automatic return count toward the limit. The standalone robot.py limit remains 600 seconds. Check the robot and restart after a timeout.
+- An ESP32 reset or lost wheel or emergency telemetry requires inspection and a new controller session. Establish the heading again before driving. See WIRING.md for ultrasonic stop and release requirements.
+- The browser sends heartbeats after receiving and displaying fresh state. Loss of heartbeats holds the route after five seconds. A healthy connection can resume an active mission. Keep a manual motor disconnect accessible.
+- A dry run can preview a route with a valid position. Both the dashboard and robot API refuse new motion requests when motor output is disabled.

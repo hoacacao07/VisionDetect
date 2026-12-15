@@ -141,9 +141,19 @@ class RobotController:
                 <= self.sensors["maximum_telemetry_age_s"]
             ),
         )
+        # A clear camera does not prove a tripped sonar has recovered. Require
+        # a fresh, positive clearance on each triggered channel. The ESP32
+        # independently verifies the full clear interval before unlatching.
+        emergency_mask = getattr(link_state, "emergency_mask", 0)
+        release_gap = self.policy.range_config["emergency_release_gap_m"]
         request_release = (
             motors_enabled
             and overrides == ["esp32_ultrasonic_emergency_stop"]
+            and getattr(link_state, "emergency_status_age_s", None) is not None
+            and all(
+                value >= release_gap if _finite(value) else not (emergency_mask & (1 << index))
+                for index, value in enumerate(ranges)
+            )
             and decision["state"] in ("MOVE", "SLOW")
             and not decision.get("visual_history_used")
             and not rotating
@@ -191,15 +201,26 @@ class RobotController:
                 and health.get("status") != "checking_visibility"
             )
             valid = all(_finite(value) for value in requested)
+            turning = route_intent.get("turning")
+            if permitted and turning and decision["state"] == "SLOW":
+                # A skid-steer pivot sweeps the chassis sideways. Wait until
+                # the straight-ahead policy has released its caution state.
+                permitted = False
+                decision.update(state="STOP", reason="waiting_for_clearance_to_turn")
             if permitted and valid:
                 maximum = max(abs(value) for value in requested)
                 cap = target  # Already bounded by the shared obstacle policy.
                 scale = min(1.0, cap / maximum) if maximum else 0.0
                 left_target, right_target = (value * scale for value in requested)
             decision["route_intent"] = dict(route_intent)
-            if not any((left_target, right_target)) and not overrides and target > 0:
+            if (
+                not any((left_target, right_target))
+                and not overrides
+                and decision["state"] != "STOP"
+                and target > 0
+            ):
                 decision.update(state="STOP", reason=route_intent["reason"])
-            elif permitted and valid and route_intent.get("turning"):
+            elif permitted and valid and turning:
                 decision.update(state="TURN", reason=route_intent["reason"])
             decision["target_speed_mps"] = (left_target + right_target) / 2
         commands = []

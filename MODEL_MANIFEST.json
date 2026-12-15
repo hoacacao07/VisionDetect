@@ -1,0 +1,10 @@
+{
+  "models": [
+    {
+      "path": "Pi-Robot-Code/models/outdoor_detector_small.pt",
+      "filename": "outdoor_detector_small.pt",
+      "size_bytes": 31202824,
+      "sha256": "a97f3ad9312ec816f053ac923f042919536e682cbf8db1b0f64e44e910a983c9"
+    }
+  ]
+}

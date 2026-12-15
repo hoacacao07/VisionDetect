@@ -1,6 +1,70 @@
 {
   "files": [
     {
+      "path": ".gitattributes",
+      "sha256": "2cf68172beedc312e40acd4dda029c79f6d005d315ff4424eef4c72dfea5ef0f"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "d30eaf20fc12a35c32ce67a212f07d52d76e4ff4e3877dfd04c2866327d67fa3"
+    },
+    {
+      "path": "ESP32-Firmware/CODE_SOURCES.md",
+      "sha256": "7d5167d1fa95226af575735b78fe20336f9281b753cd44a4396ce829916e2541"
+    },
+    {
+      "path": "ESP32-Firmware/CODE_WALKTHROUGH.md",
+      "sha256": "43fdd2af5d4136d548094e6fc2c20b2fa3f7a9543c26aa2cb5159b85a10b70fa"
+    },
+    {
+      "path": "ESP32-Firmware/include/photo_calibration.h",
+      "sha256": "b505dc9b86de5299299e9d89d16220de984728f671a31b4fef6fa27969e1c296"
+    },
+    {
+      "path": "ESP32-Firmware/include/photo_feedback.h",
+      "sha256": "e55360a3b231c29c22079a3d3536691e8fbbb29e5a052a36f93cb7deb5343e75"
+    },
+    {
+      "path": "ESP32-Firmware/include/pins.h",
+      "sha256": "47423a7de26ddcfec5939496c4da93f104d6737a914610aa662a367d41bfe06f"
+    },
+    {
+      "path": "ESP32-Firmware/include/robot_config.h",
+      "sha256": "a065e26c15f65cd03e29dc16d7b52a0ae30500dc01f0af27c665740b2a2addab"
+    },
+    {
+      "path": "ESP32-Firmware/LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
+      "path": "ESP32-Firmware/platformio.ini",
+      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
+    },
+    {
+      "path": "ESP32-Firmware/README.md",
+      "sha256": "627ef2b3bb4e5359d3fd9d180bf1a5044853ba4d2e827fd53f0b1af01b7c8482"
+    },
+    {
+      "path": "ESP32-Firmware/SOURCE_CREDITS.md",
+      "sha256": "0b3860d9fac49876d905338ed296913e549f2c05f786f0f1c1f4510fc1725ceb"
+    },
+    {
+      "path": "ESP32-Firmware/src/main.cpp",
+      "sha256": "c31ec5b682f296be6988690ae2684481d0db498602a6adcfe15164e12f99b9e4"
+    },
+    {
+      "path": "ESP32-Firmware/THIRD_PARTY_SOFTWARE.md",
+      "sha256": "c8a773848e2d4fa4a5c1a02eee566cf3317ed232d384a2c0eef4eec40499b599"
+    },
+    {
+      "path": "install_model.py",
+      "sha256": "17f2818fa2c81284cdf95389dc4b864ba977b15113ea4686ca4883480bd47e0f"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
+    },
+    {
       "path": "Pi-Robot-Code/app.py",
       "sha256": "9b4d443e3fa6698ddbdb39b04e8f722546158e0451a3854d64845487739797c9"
     },
@@ -25,8 +89,12 @@
       "sha256": "94c82188d5c691cfc316e651407d84b41a45e371e7b5e20f1097eac3debe130b"
     },
     {
+      "path": "Pi-Robot-Code/config/expo_delivery_map.json",
+      "sha256": "1e1299e02b4639850667953c7c549ec49b058b7235548ed21c2d4df4b3c19be9"
+    },
+    {
       "path": "Pi-Robot-Code/config/hardware.json",
-      "sha256": "69103c1cda09edc8e0093402511578937049c3fd26134cbb0062e2815f14ebc5"
+      "sha256": "231516ca6d7a21896e206f2d8cf1aa2641d8a332831ac07f40e7d9cbdbdffa75"
     },
     {
       "path": "Pi-Robot-Code/config/object_navigation.json",
@@ -38,11 +106,11 @@
     },
     {
       "path": "Pi-Robot-Code/config/README.md",
-      "sha256": "330b798b86290fe7baaaf5f194731db4af297d2c627ed88c515fc2c2de3f7705"
+      "sha256": "02c2286700316d1fee2e4c4f8ef83a55fb1d645a34d2c0338aa53ae41849f9a9"
     },
     {
       "path": "Pi-Robot-Code/config/robot_navigation.json",
-      "sha256": "5709441c4739382b3cb6a16c44967f0ddb190a67419dec2b10b5563ee70c9f69"
+      "sha256": "b577fe9d6a7a206c762c8a0d4df8381c8443437c70d8122b939a47ae6498b591"
     },
     {
       "path": "Pi-Robot-Code/config/settings.json",
@@ -50,15 +118,15 @@
     },
     {
       "path": "Pi-Robot-Code/config/settings.schema.json",
-      "sha256": "a04885beb9f33d6435dd840c5b4418419d1fb743949eb4d03552778e15e557cb"
+      "sha256": "bcc6df2c63fdbdf00bb70df365c8bdb643c7df5bd5126ff06bc57c10bac4abf3"
     },
     {
       "path": "Pi-Robot-Code/delivery_robot.py",
-      "sha256": "df1b7d0dc72f8e846cd2c9023d7f3eb73165faf2c2ec227edc944057a6434363"
+      "sha256": "94a9c54657b7349c41d86833acc251b3a4ba512fb72546752379d03b4616577a"
     },
     {
       "path": "Pi-Robot-Code/docs/CODE_SOURCES.md",
-      "sha256": "c9d677f37261e320708ae935b1f3fd293d189ae1f3f8229d928c924f28ff056e"
+      "sha256": "9c717f2db67ddeffe9f8e884066345b385efd9fbb5e19a2ed8c7915da4d86953"
     },
     {
       "path": "Pi-Robot-Code/docs/CODE_WALKTHROUGH.md",
@@ -66,7 +134,7 @@
     },
     {
       "path": "Pi-Robot-Code/docs/DELIVERY_APP.md",
-      "sha256": "02fbdb7d660b5bc481226ad9bb1e9e1bd76a4038944907f720a1c97f40094910"
+      "sha256": "8c09f81fca9f980790e1ad286060a3dbb08ecefe11237490d97b074fee256b10"
     },
     {
       "path": "Pi-Robot-Code/docs/DELIVERY_VALIDATION.md",
@@ -82,7 +150,7 @@
     },
     {
       "path": "Pi-Robot-Code/docs/HARDWARE_HANDOFF.md",
-      "sha256": "2b5de7eb6c3957299026081f4b08b4dd75610294f440be1ea76cebddee9ddc85"
+      "sha256": "87a5ae7ba8879944ba902f4a9aaf3df2a1286d28de83c0907e8e284341d92370"
     },
     {
       "path": "Pi-Robot-Code/docs/MOTION_AND_NAVIGATION.md",
@@ -94,7 +162,7 @@
     },
     {
       "path": "Pi-Robot-Code/docs/SOURCE_CREDITS.md",
-      "sha256": "eb095a4be43856c5d97f151eb366120e485d688c977182dcf2a539a1c472edd5"
+      "sha256": "c9a692c2137f73010f6ad57ab7b92cdf9fde2937b28d347ae388a23d9186579f"
     },
     {
       "path": "Pi-Robot-Code/docs/THIRD_PARTY_SOFTWARE.md",
@@ -102,7 +170,7 @@
     },
     {
       "path": "Pi-Robot-Code/firmware/esp32_robot/include/photo_calibration.h",
-      "sha256": "550d59a6b167b43d472cad0560d1d6ef9c27de9f768f15c04b5a0ed468316111"
+      "sha256": "b505dc9b86de5299299e9d89d16220de984728f671a31b4fef6fa27969e1c296"
     },
     {
       "path": "Pi-Robot-Code/firmware/esp32_robot/include/photo_feedback.h",
@@ -110,19 +178,15 @@
     },
     {
       "path": "Pi-Robot-Code/firmware/esp32_robot/include/pins.h",
-      "sha256": "e9dfd1f1285618152b8343290d45eaa24989aa8fdebe5ccd74fadc115886abf6"
+      "sha256": "47423a7de26ddcfec5939496c4da93f104d6737a914610aa662a367d41bfe06f"
     },
     {
       "path": "Pi-Robot-Code/firmware/esp32_robot/include/robot_config.h",
-      "sha256": "29191085b1ba5e73b5647f766559c15bda0696bd5c2d80cc5087458292c28309"
+      "sha256": "a065e26c15f65cd03e29dc16d7b52a0ae30500dc01f0af27c665740b2a2addab"
     },
     {
       "path": "Pi-Robot-Code/LICENSE",
       "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
-    },
-    {
-      "path": "Pi-Robot-Code/models/outdoor_detector_small.pt",
-      "sha256": "a97f3ad9312ec816f053ac923f042919536e682cbf8db1b0f64e44e910a983c9"
     },
     {
       "path": "Pi-Robot-Code/models/README.md",
@@ -130,7 +194,7 @@
     },
     {
       "path": "Pi-Robot-Code/pi/README.md",
-      "sha256": "1c897b8e942db471003b707628b72bd9f1dd0a973f826a52180850830bd5367a"
+      "sha256": "d8908a3a7816b3f5f19f2396864719199f86f2658ab486041e7b456eb0d689b0"
     },
     {
       "path": "Pi-Robot-Code/pi/requirements.txt",
@@ -138,11 +202,11 @@
     },
     {
       "path": "Pi-Robot-Code/pi/setup.sh",
-      "sha256": "af98e286fe22837a6daff3ef7ea59eff87b28e1fefd2899f1ffdcb31cefac2f3"
+      "sha256": "6b403d81eeec6c00d4cd23cf7f6f9ad0a5235f3c748befcacb79c2bab23f1a0b"
     },
     {
       "path": "Pi-Robot-Code/pi/start_cv.sh",
-      "sha256": "8ed22f08b2f5e0ea34ed3b763ccf5050b09fab7caa48c849e87121bb58f47f4d"
+      "sha256": "816087bcf8723ff48d0d8c1fe1041d0ab05e6a16a6fccb4cba1b83ed9aa4f1fb"
     },
     {
       "path": "Pi-Robot-Code/pi/start_delivery.sh",
@@ -150,11 +214,11 @@
     },
     {
       "path": "Pi-Robot-Code/pi/test_camera.sh",
-      "sha256": "8bab7b95d959907f2937fc577a61f7dc482052bc4c4718ea1e2029ef04854ec7"
+      "sha256": "0f87ef01695731c48c03890f82a79702157501ba313d9b5d7c6a000918d6f071"
     },
     {
       "path": "Pi-Robot-Code/README.md",
-      "sha256": "1c897b8e942db471003b707628b72bd9f1dd0a973f826a52180850830bd5367a"
+      "sha256": "d8908a3a7816b3f5f19f2396864719199f86f2658ab486041e7b456eb0d689b0"
     },
     {
       "path": "Pi-Robot-Code/requirements.txt",
@@ -202,7 +266,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/detector.py",
-      "sha256": "17839d6d0869701f59b4ba9f4ed7bedd6b428c58bfb9cfe5f4c18e82e3074d7e"
+      "sha256": "ce6aaba9452b2791d8c3d6bcd6ade14083f2fc615aa6adb301b845a10595cafb"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/display.py",
@@ -218,7 +282,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/esp32_link.py",
-      "sha256": "3c8d76b4429d6497ece92451a6e3b57299f79b94bdf26c0c427104dece233651"
+      "sha256": "20e8726275aee6e3189c8075bd68e344af5967a83a5e21c8780a9d96e98e7cc8"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/firmware_constants.py",
@@ -226,7 +290,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/hardware_profile.py",
-      "sha256": "09320f2eccf81c0921d90ce3b65ccfa28ac2a7684cb222a451cbbdac267bb443"
+      "sha256": "41b10e7f62c6003927be4d6be6f120d6387646bd77e9551ba7821d5c173d03a9"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/longitudinal_control.py",
@@ -234,7 +298,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/mission_api.py",
-      "sha256": "ed041693ee2c0931f5a6613697c0698fedd7c4f5be85b1d60ff55282a75c8f4b"
+      "sha256": "426f16b174de4fe978fe09b3270d0f5739dc3c722ca5426c1ab17d7a8f2512f5"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/motion.py",
@@ -266,7 +330,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/physical_delivery.py",
-      "sha256": "d4efcd0efbfc6973394a3f764d368f89af8fdc325f5e8cd6c645fb9da59eaf6a"
+      "sha256": "2fe0d264f51220ce8020203e4c57f552a3f47eb685afc4c56e1263a45f36ca72"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/prompt_library.py",
@@ -278,19 +342,19 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/robot_config.py",
-      "sha256": "0f1a8d8d7bf652fb9590ccf37dd6ff230eb1db16cc65932d740ffcd6363c533f"
+      "sha256": "22e16763032c6ba79e94b994ed544318d60bb29e37f93d27f887d84a2098a632"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/robot_control.py",
-      "sha256": "01d99d2283371d81adee3785cf64a2c173df4fe5cd62d4263ee87d59fcfbcd49"
+      "sha256": "cc9c263bf97ec9528cb4ca6a8c9306342682fe755106167de8836ee2c2a710f2"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/robot_runtime.py",
-      "sha256": "75340c7e6cb29659771fd67422d672bd1a6d2c8ae81a04737c041fa0b180b240"
+      "sha256": "384e6542b3d7c1fb86d0c49bba074c9ce3d3735e2cd93af13f90ad3c1008b021"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/route_navigation.py",
-      "sha256": "b8982ce1e50f43e8fc1f4802633e551202cd0a1839c77da125b8b49019222ef2"
+      "sha256": "dc63957aa45ecdd1f815e0f2bc34b9657452eab82b73a9ba80f70f98284640dd"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/runtime.py",
@@ -302,7 +366,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/settings.py",
-      "sha256": "493ff434cfcc614de3b83994b36800863ee091b8d72113b818ec37a68cca0b19"
+      "sha256": "c10bb780a92f9d18fe80cf1748383da89dfd4f5d458184f100b88477d6cad27b"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/side_person.py",
@@ -310,7 +374,7 @@
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/sim7600_gnss.py",
-      "sha256": "97d5f2bb391cd7cc2c9dc23b1099176e8fd84928dca4cf1743e1eb2f2f9d98eb"
+      "sha256": "77110c3d2b0d98414b690806015937d1c058fe691d01c2fb0931fcb1dfadd20a"
     },
     {
       "path": "Pi-Robot-Code/src/vision_detection/skid_steer.py",
@@ -333,71 +397,27 @@
       "sha256": "406a7df994bcbc6ab16cac813617c4f3501e5802c58f40ef17a699aa71249efd"
     },
     {
+      "path": "Pi-Robot-Code/tools/sync_photo_calibration.py",
+      "sha256": "e909bec83d3c3cdd9e29e6d931f5da823ea989d4e79638ce2b8142fb8b9837f8"
+    },
+    {
       "path": "Pi-Robot-Code/tools/test_camera.py",
       "sha256": "1d1977d635003319987fe384317646ee90a87d65f4021f20532b6c58a94219eb"
     },
     {
-      "path": "Pi-Robot-Code/TRANSFER_MANIFEST.json",
-      "sha256": "b9e82164bf1e795a4c6a84c1b782e27a321096535c779bc1f80a6a472e680a65"
-    },
-    {
       "path": "Pi-Robot-Code/WIRING.md",
-      "sha256": "81d823b137f992832b6b9e5bbad6e3685d119308cf6e614840d519f200113dc6"
+      "sha256": "1b591b1c66b65a128060c75951369922e1756eb492ea3fa391b9880537ab66ba"
     },
     {
-      "path": "ESP32-Firmware/CODE_SOURCES.md",
-      "sha256": "db589fbd81b660c1d6e5223959041775f4d58eeac1015cf1f6892d34c19b40c0"
+      "path": "README.md",
+      "sha256": "4be483d16e867bfaf412d68d833b87fe897f3bbac10d6d509820375788f9a843"
     },
     {
-      "path": "ESP32-Firmware/CODE_WALKTHROUGH.md",
-      "sha256": "43fdd2af5d4136d548094e6fc2c20b2fa3f7a9543c26aa2cb5159b85a10b70fa"
-    },
-    {
-      "path": "ESP32-Firmware/include/photo_calibration.h",
-      "sha256": "550d59a6b167b43d472cad0560d1d6ef9c27de9f768f15c04b5a0ed468316111"
-    },
-    {
-      "path": "ESP32-Firmware/include/photo_feedback.h",
-      "sha256": "e55360a3b231c29c22079a3d3536691e8fbbb29e5a052a36f93cb7deb5343e75"
-    },
-    {
-      "path": "ESP32-Firmware/include/pins.h",
-      "sha256": "e9dfd1f1285618152b8343290d45eaa24989aa8fdebe5ccd74fadc115886abf6"
-    },
-    {
-      "path": "ESP32-Firmware/include/robot_config.h",
-      "sha256": "29191085b1ba5e73b5647f766559c15bda0696bd5c2d80cc5087458292c28309"
-    },
-    {
-      "path": "ESP32-Firmware/LICENSE",
-      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
-    },
-    {
-      "path": "ESP32-Firmware/platformio.ini",
-      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
-    },
-    {
-      "path": "ESP32-Firmware/README.md",
-      "sha256": "47f8c0a10017808d024c4c8d52978ebede7177475f42db1c4e6d173a2d39b05a"
-    },
-    {
-      "path": "ESP32-Firmware/SOURCE_CREDITS.md",
-      "sha256": "5d1ddf3a6ba5fb2dad3dbb298383e1bb575d3927962f8ec08da4917b1b0f7bcc"
-    },
-    {
-      "path": "ESP32-Firmware/src/main.cpp",
-      "sha256": "f57251463d0c6b9a4de70cf7a069ba60cd0d1ee5f5470ead665944abac0467d1"
-    },
-    {
-      "path": "ESP32-Firmware/THIRD_PARTY_SOFTWARE.md",
-      "sha256": "c8a773848e2d4fa4a5c1a02eee566cf3317ed232d384a2c0eef4eec40499b599"
-    },
-    {
-      "path": "ESP32-Firmware/TRANSFER_MANIFEST.json",
-      "sha256": "4185134a1e96eca2e2ec43a65246babf098091dd0d72871f92070c5c2ed38de9"
+      "path": "START_HERE.md",
+      "sha256": "4be483d16e867bfaf412d68d833b87fe897f3bbac10d6d509820375788f9a843"
     }
   ],
-  "physical_hardware_tested": false,
-  "simulator_included": false,
-  "website_included": false
+  "external_models": [
+    "outdoor_detector_small.pt"
+  ]
 }

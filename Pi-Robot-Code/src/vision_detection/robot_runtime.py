@@ -112,8 +112,30 @@ class PhysicalDevices:
         return LatestFrameCamera(settings["camera"])
 
 
+def check_live_feedback(link, state, expected_photo, maximum_age):
+    """Stop the physical session on lost interlocks or a changed odometry source.
+
+    An operator must check the controller and heading before starting again.
+    Never quietly replace calibrated encoder data with command estimates.
+    """
+    if link.error or state is None:
+        raise RuntimeError("ESP32 connection lost. Check the controller and heading.")
+    expected = "photo_inferred_direction" if expected_photo else "command_estimate"
+    if state.odometry_source != expected or state.photo_fault_mask:
+        raise RuntimeError("ESP32 wheel feedback changed or failed. Check calibration.")
+    for age in (state.age_s, state.emergency_status_age_s, state.wheel_feedback_age_s):
+        if age is None or not math.isfinite(age) or age > maximum_age or age < -maximum_age:
+            raise RuntimeError("ESP32 telemetry, wheel or emergency status is stale.")
+
+
+def delivery_clock_start(mailbox, now):
+    """Use control-loop monotonic time. A completed order releases its budget."""
+    return now if mailbox.dispatched_at is None else mailbox.dispatched_at
+
+
 def control_tick(
-    controller, link, perception, now, started, dt, motors_enabled, route_intent=None
+    controller, link, perception, now, started, dt, motors_enabled, route_intent=None,
+    expected_photo=None,
 ):
     """SENSE -> DECIDE -> ACT once. The command is sent every tick (heartbeat).
 
@@ -121,6 +143,9 @@ def control_tick(
     exact same control step.
     """
     link_state = link.latest(now)
+    if expected_photo is not None:
+        check_live_feedback(link, link_state, expected_photo,
+                            controller.sensors["maximum_telemetry_age_s"])
     if route_intent is None:
         decision = controller.step(
             now, started, dt, link_state, perception, motors_enabled
@@ -349,6 +374,10 @@ def run_robot(
     serial_settings = robot["serial"]
     sensors, control, output = robot["sensors"], robot["control"], robot["output"]
 
+    if mission_adapter is not None:
+        # Keep the shorter bench timeout for robot.py. Deliveries use their own
+        # finite budget including obstacle waits, pauses and automatic returns.
+        control = dict(control, maximum_session_s=control["maximum_delivery_s"])
     detector = devices.detector(settings)
     tracker = StraightLineTracker(settings["motion"], settings["distance"])
     controller = RobotController(
@@ -361,6 +390,7 @@ def run_robot(
     )
     snapshot = DetectionSnapshot()
     link = camera = server = worker = log = None
+    expected = None
     try:
         server = start_local_server(snapshot, output["api_port"], output["api_host"])
         link = devices.link(serial_settings, sensors)
@@ -429,17 +459,25 @@ def run_robot(
                 if mission_adapter is not None
                 else None
             )
+            budget_start = started
+            if mission_adapter is not None:
+                mailbox = mission_adapter.mailbox
+                if mission_adapter.mission.state in ("idle", "arrived", "returned"):
+                    mailbox.dispatched_at = None
+                budget_start = delivery_clock_start(mailbox, now)
             decision, link_state = control_tick(
                 controller,
                 link,
                 perception,
                 now,
-                started,
+                budget_start,
                 dt,
                 motors_enabled,
                 route_intent=route_intent,
+                expected_photo=expected,
             )
             if mission_adapter is not None:
+                decision["maximum_vision_age_s"] = control["maximum_vision_age_s"]
                 mission_adapter.publish(now, decision, perception)
             speed = decision["applied_motor_speed_mps"]
 

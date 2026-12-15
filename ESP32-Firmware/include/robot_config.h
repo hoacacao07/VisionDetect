@@ -10,28 +10,17 @@
 #include <stdint.h>
 #include "photo_calibration.h"
 
-// The Python fake ESP32 (sim/fake_esp32.py) reads this file directly, so the
-// simulation always uses these exact numbers. Keep each value a plain literal.
-//
-// ---- Open-loop speed model -------------------------------------------------
-// Speed is modelled as 0 at MIN_DUTY and SPEED_AT_FULL_DUTY_MPS at 100 % duty,
-// linear in between.
-//
-// Actual parts: 12V-labelled LiFePO4 battery -> regulated 6V rail -> L298N VS.
-// L298N bridge losses mean the motors receive LESS than the 6V VS rail.
-// Battery voltage must never be used as the motor supply/calibration value.
-// The previous 2S/7.4V calculation does not apply. The values below remain
-// UNMEASURED bench placeholders, not ratings inferred from the TT motor name.
-// Measure duty, loaded speed and braking on this regulated supply. Record the
-// completed checks in config/hardware.json before robot.py --drive is allowed.
+// The Pi reads the literal constants below. Keep both copies synchronized.
+// FIT0489-B at 40 rpm with 72 mm wheels gives about 0.151 m/s unloaded.
+// Replace this estimate with measured loaded performance before driving.
 constexpr float MIN_DUTY = 0.40f;                // MUST CALIBRATE.
-constexpr float SPEED_AT_FULL_DUTY_MPS = 0.50f;  // MUST CALIBRATE.
+constexpr float SPEED_AT_FULL_DUTY_MPS = 0.15f;  // MUST CALIBRATE.
 // Flip if a side drives backwards when commanded forward.
 constexpr bool LEFT_MOTOR_INVERT = false;
 constexpr bool RIGHT_MOTOR_INVERT = false;
 
 // ---- Speed limits and ramp ---------------------------------------------------
-constexpr float MAX_SPEED_MPS = 0.5f;        // Any command is clamped to this.
+constexpr float MAX_SPEED_MPS = 0.15f;        // Any command is clamped to this.
 constexpr float COMMAND_SANITY_MPS = 3.0f;   // Larger values = malformed line.
 constexpr float MAX_ACCEL_MPS2 = 0.6f;       // Firmware ramp; the Pi ramps gentler.
 constexpr float MAX_DECEL_MPS2 = 1.2f;
@@ -45,10 +34,10 @@ constexpr float HEADING_HOLD_MPS_PER_DEG = 0.01f;    // Correction per degree of
 constexpr float HEADING_HOLD_MAX_MPS = 0.05f;        // Largest per-side correction.
 
 // ---- PWM (LEDC) -------------------------------------------------------------
-constexpr uint32_t PWM_FREQUENCY_HZ = 1000;  // L298N switches slowly; keep <= ~1-2 kHz.
+constexpr uint32_t PWM_FREQUENCY_HZ = 1000;  // MDD3A input PWM.
 constexpr uint8_t PWM_RESOLUTION_BITS = 10;
 constexpr uint8_t PWM_CHANNEL_LEFT = 0;      // Used on Arduino-ESP32 2.x only.
-constexpr uint8_t PWM_CHANNEL_RIGHT = 1;
+constexpr uint8_t PWM_CHANNEL_RIGHT = 2;
 
 // ---- Ultrasonic (3 x US-100, 3.3V trigger/echo; jumper removed) ---------------------------------
 // 10 us trigger pulse; echo pulse width = round-trip time. Fired one at a time
@@ -91,7 +80,7 @@ constexpr size_t MAX_LINE_LENGTH = 80;
 #define VISION_PHOTO_PULSES_PER_REVOLUTION 0
 #endif
 #ifndef VISION_WHEEL_DIAMETER_M
-#define VISION_WHEEL_DIAMETER_M 0.065f
+#define VISION_WHEEL_DIAMETER_M 0.072f
 #endif
 // Non-literal macro-backed constants are intentionally not parsed by Python's
 // legacy load_firmware_constants; the host build reads these same definitions.

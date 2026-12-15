@@ -23,16 +23,16 @@ measured settings from the software that is already implemented.
 | US-100 ultrasonic sensor | 3 | ESP32 timed echo sampling and local emergency brake/release |
 | Waveshare SIM7600G-H 4G HAT | 1 | Pi AT GNSS reader and OS-managed LTE network connection |
 | SEMENERG 12V 6Ah LiFePO4 battery | 1 | Hardware power supply; verify limits and protection during assembly |
-| Yellow TT DC gear motor | 4 | Four motors driven as left/right sides; direction, duty/speed and ramps are editable |
-| L298N motor driver | 2 | ESP32 PWM/direction/braking outputs; pins and inversion are in the firmware header |
+| DFRobot FIT0489-B | 4 | Four motors driven as left/right sides; direction, duty/speed and ramps are editable |
+| Cytron MDD3A motor driver | 2 | ESP32 PWM/direction/braking outputs; pins and inversion are in the firmware header |
 | Arducam IMX708 Camera V3 | 1 | Picamera2 capture and existing YOLOE detection; editable camera/geometry settings |
 | MPU-6050 / GY-521 | 1 | ESP32 gyro initialization/calibration, relative heading and fault reporting |
 | Photo interrupter module | 4 | Four pulse counters/feedback paths; enable after wheel interruption pattern and voltages are measured |
 | 5.1V/5A regulator | 1 | Pi supply; measured under-load verification in hardware.json |
-| 6V/10A regulator | 1 | Motor supply; measure actual loaded motor response |
-| 5V/1A regulator | 1 | Accessory/driver-logic supply; verify actual connected load |
-| Thermaltake SWAFAN EX12 fan | 2 | Assumed powered as wired; no software PWM/tach interface was specified |
-| Yellow motor wheel | 4 | Wheel diameter/travel calibration and mechanical traction |
+| Pololu D42V110F6 | 1 | Motor supply; measure actual loaded motor response |
+| Yahboom accessory board | 1 | Accessory supply; verify actual connected load |
+| Pi Active Cooler | 1 | Controlled by Pi OS |
+| goBILDA Hogback 72 mm wheel | 4 | Wheel diameter/travel calibration and mechanical traction |
 | GPS antenna | 1 | Waveshare GNSS fix availability, age and uncertainty handling |
 | LTE antenna | 1 | OS-managed connection carrying robot requests/data |
 | Main power switch | 1 | Hardware power isolation; no invented software control line |

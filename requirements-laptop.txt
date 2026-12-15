@@ -1,4 +1,0 @@
-# Windows laptop CPU acceleration. Keep Pi dependencies in requirements.txt.
--r requirements.txt
-openvino==2026.4.1
-onnx==1.23.2
