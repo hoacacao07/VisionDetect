@@ -1,12 +1,12 @@
 # Robot code and separate laptop website
 
-The website is an independent project in `website/`. It is not installed or
+The website is an independent Website-Code project. It is not installed or
 hosted on the Pi. The component ZIP contains no HTML, CSS or JavaScript.
 
 | Package | Runs on | Owns |
 |---|---|---|
 | Pi-Robot-Code | Raspberry Pi 5 | Camera/CV, GPS/wheel/gyro localization, checkpoint routing, safety decisions, robot command/status and camera-data APIs |
-| ESP32-Firmware | ESP32 DevKit V1 | US-100 readings, MPU gyro, photo pulses, motor PWM/direction, emergency braking and watchdog |
+| ESP32-Firmware | ESP32 DevKit V1 | US-100 readings, MPU gyro, optical encoder pulses, motor PWM/direction, emergency braking and watchdog |
 | Website-Code | Laptop | Map, delivery controls, camera presentation and a small bridge to the robot's data APIs |
 
 The robot makes every navigation decision. The website sends checkpoint IDs
@@ -26,15 +26,19 @@ Open **http://127.0.0.1:8890**. The detailed camera page is **/cv** on that webs
 
 ## Physical Pi connection
 
+Read [field setup](FIELD_SETUP.md) and [positioning](LOCALIZATION.md) first.
+The precision GPS mode and supervised wheel/gyro mode have separate requirements.
+The website can reconnect through connect_pi.py after private SSH access is established.
+
+
 1. Assemble using WIRING.md and the fixed parts list; verify supplies and logic
    levels, with wheels raised initially. Existing drive-readiness flags stay
    false until measured tests pass.
-2. Install Pi dependencies using `pi/setup.sh`. Configure the Waveshare's LTE
-   SIM/APN/network connection in Raspberry Pi OS using your carrier details.
-3. Set different ESP32 and Waveshare AT USB ports in robot_navigation.json and
-   delivery_hardware.json. Prefer stable device IDs rather than guessed numbers.
+2. Install Pi dependencies using `pi/setup.sh`. Connect the Pi to the phone hotspot and verify private access from the laptop.
+3. Set the ESP32 serial port in robot_navigation.json and the VK-162 USB GPS port
+   in delivery_hardware.json. Use distinct stable device IDs.
 4. Measure camera height/tilt/FOV, gyro starting heading/drift, wheel travel,
-   photo slots/voltages, sonar mounts, braking, torque, stability and turn clearance.
+   optical encoder edges and signal voltages, sonar mounts, braking, torque, stability and turn clearance.
 5. Survey the route origin/scale/rotation and measure localization error against
    actual path clearance. The image is not a source of precise GPS coordinates.
 6. Start `python delivery_robot.py` on the Pi first: motors remain at zero.
@@ -52,11 +56,10 @@ The laptop website proxies camera data, so all browser pages remain on 8890.
 Change forwards consistently if robot ports change. For CV-only Pi testing,
 start the existing Pi CV program, forward 8879 and open the laptop website's /cv.
 
-The APIs bind to loopback. LTE may require a private VPN/remote-access arrangement
-because of carrier inbound restrictions. Public hosting, carrier credentials,
-multi-user accounts and a real carrier connection are not silently configured.
+The APIs bind to loopback. When the Pi uses the phone hotspot and the laptop
+uses another network, establish private reachability before opening the SSH forwards.
 
-## Map, Waveshare and settings
+## Map and USB GPS settings
 
 **config/expo_delivery_map.json** is the default route template. It includes
 ten Expo checkpoints, including Engineering Walk as the starting point, and
@@ -69,10 +72,11 @@ Use **bash pi/start_delivery.sh --map config/delivery_map.json** to select it
 for an existing installation. The bundled Expo website dispatches to the
 new Expo graph. The Pi owns the graph it uses to plan and drive a route.
 
-The Waveshare SIM7600G-H supplies AT+CGPSINFO fixes and Raspberry Pi OS uses
-the configured LTE IP connection. The ESP32 is the dedicated motor and sensor
-controller. See [wiring](../WIRING.md) and [hardware setup](HARDWARE_HANDOFF.md).
-The firmware targets two Cytron MDD3A boards. Verify the new wiring before powering the motors.
+The VK-162 supplies NMEA GPS fixes and the phone hotspot provides network access.
+The ESP32 controls four DRV8876 drivers in IN/IN mode and reads the local sensors.
+See [wiring](../WIRING.md) and [hardware setup](HARDWARE_HANDOFF.md).
+The physical Expo profile uses a 0.12 m estimated arrival tolerance and retains
+a 0.35 m localization uncertainty limit. Measure actual stopping error on the route.
 
 Route speeds and tolerances live in the route map. The planner estimates
 travel time using distance, heading, and turning before dispatching. Obstacles
@@ -119,3 +123,14 @@ Website-Code has its own CREDITS.md and LICENSE.
 - An ESP32 reset or lost wheel or emergency telemetry requires inspection and a new controller session. Establish the heading again before driving. See WIRING.md for ultrasonic stop and release requirements.
 - The browser sends heartbeats after receiving and displaying fresh state. Loss of heartbeats holds the route after five seconds. A healthy connection can resume an active mission. Keep a manual motor disconnect accessible.
 - A dry run can preview a route with a valid position. Both the dashboard and robot API refuse new motion requests when motor output is disabled.
+
+## Following long sidewalk segments
+
+The follower aims up to 0.75 m ahead along the current leg and stops its
+lookahead at each corner. In config/expo_delivery_map.json, tracking_lookahead_m
+sets this distance. The Expo profile requests a counter-rotating pivot above
+12 degrees of heading error, then resumes forward steering below about 4 degrees.
+These are initial tuning values. Check loaded turns and stopping distance in a
+controlled area. The 0.5 m cross-track stop and localization checks still apply.
+If stopped outside the corridor, inspect the position and arrange supervised
+recovery. Autonomous return requires a valid position inside the route.

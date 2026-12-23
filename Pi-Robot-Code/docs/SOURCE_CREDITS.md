@@ -87,7 +87,7 @@ The user supplied the component-table image used for config/hardware.json. No ne
 
 US-100 operating mode and 3V/5V support: [Adafruit product reference](https://www.adafruit.com/product/4019) and [pinout guide](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts). The existing project pulse-width driver is reused; no third-party driver source was copied.
 
-[Cytron MDD3A direction and braking](https://cdn.robotshop.com/media/c/cyt/rb-cyt-260/pdf/cytron-3a-4-16v-dual-channel-dc-motor-driver-datasheet.pdf#page=4)
+[TI DRV8876 direction and braking](https://www.ti.com/lit/ds/symlink/drv8876.pdf)
 
 [Waveshare SIM7600G-H](https://www.waveshare.com/wiki/SIM7600G-H_4G_HAT) and [Arducam IMX708](https://www.arducam.com/).
 

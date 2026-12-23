@@ -13,8 +13,9 @@
 #pragma once
 #include <stdint.h>
 
-// One MDD3A per side. Each motor gets a separate output channel.
-// Feed both A logic inputs from IN1 and both B logic inputs from IN2.
+// One DRV8876 per motor. Each pair shares the two logic lines on its side.
+// Verify PMODE high (PWM/IN-IN) on wake. High/high commands forward in
+// PH/EN mode instead of braking. See TI DRV8876 datasheet tables 3 and 4.
 // Use external pull-downs on all four signals during reset. Never join outputs.
 constexpr uint8_t PIN_LEFT_IN1 = 26;
 constexpr uint8_t PIN_LEFT_IN2 = 27;
@@ -34,7 +35,8 @@ constexpr uint8_t PIN_US_ECHO[3] = {34, 35, 36};  // 36 is labelled VP on the bo
 constexpr uint8_t PIN_I2C_SDA = 21;
 constexpr uint8_t PIN_I2C_SCL = 22;
 
-// ---- Four photo-interrupter digital outputs -------------------------------
+// ---- Four optical interrupter inputs from 3.3V encoders -------------------------------
 // Order: front-left, rear-left, front-right, rear-right. INPUT only, no assumed
-// pull-up: verify module levels/output type first. GPIO39 has no internal pull-up.
+// pull-up: verify 3.3 V signal levels first. GPIO39 has no internal pull-up.
+// Motor supply and encoder supply are separate.
 constexpr uint8_t PIN_PHOTO_INPUT[4] = {18, 19, 23, 39};

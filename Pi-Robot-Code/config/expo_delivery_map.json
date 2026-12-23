@@ -522,15 +522,17 @@
   "calibration": "DRAFT. Verify walkway geometry, clearances, scale and orientation on site before enabling motors.",
   "gps_anchor": null,
   "navigation": {
-    "cruise_speed_mps": 0.15,
+    "cruise_speed_mps": 0.075,
     "pivot_side_speed_mps": 0.065,
-    "pivot_threshold_degrees": 32,
+    "pivot_threshold_degrees": 12,
+    "tracking_lookahead_m": 0.75,
     "heading_gain": 0.12,
     "waypoint_tolerance_m": 0.23,
     "maximum_fix_age_s": 2.5,
     "maximum_uncertainty_m": 0.35,
     "maximum_cross_track_m": 0.5,
     "app_heartbeat_timeout_s": 5.0,
-    "robot_footprint_radius_m": 0.23
+    "robot_footprint_radius_m": 0.23,
+    "arrival_tolerance_m": 0.12
   }
 }

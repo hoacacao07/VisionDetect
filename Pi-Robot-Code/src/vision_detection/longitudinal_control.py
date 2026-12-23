@@ -317,6 +317,15 @@ class StopGoController:
         if target and visual_history_used:
             target = min(target, range_config["uncertain_speed_limit_mps"])
             reason = "brief_visual_gap_caution"
+        # A speed cap is a caution, not a clear path. Keep any more specific
+        # reason above and identify the nearest in-path object when possible.
+        if not reason and 0 < target < config["cruise_speed_mps"]:
+            slow_objects = [a for a in assessments if a["status"] == "slow_zone"]
+            if slow_objects:
+                closest = min(slow_objects, key=lambda a: a["estimated_gap_m"])
+                reason = f"slowing_for_{closest['label']}"
+            else:
+                reason = "slowing_for_obstacle"
         return dict(
             object_assessments=assessments,
             visual_history_used=visual_history_used,

@@ -10,7 +10,7 @@
     "configured_maximum_range_m": 4.0
   },
   "wheel_feedback": {
-    "modules": "Waveshare #12225",
+    "modules": "Teyleten Robot 3.3 V optical interrupter with 20-slot wheel-side disc",
     "quantity": 4,
     "enabled": false,
     "pulses_per_wheel_revolution": null,
@@ -22,7 +22,8 @@
       39
     ],
     "odometry_source": "command_estimate",
-    "implementation": "Rising edges per wheel, direction inferred from drive command"
+    "implementation": "One rising edge per slot; direction inferred from drive command",
+    "expected_edges_per_rev": 20
   },
   "camera": {
     "model": "Arducam IMX708 Camera V3",
@@ -32,39 +33,72 @@
   },
   "power": {
     "battery": {
-      "model": "SEMENERG LiFePO4",
+      "model": "EverExceed LDP 12-12 LiFePO4",
       "label_voltage_v": 12,
-      "capacity_ah": 6,
-      "maximum_charged_voltage_v": null
+      "capacity_ah": 12,
+      "maximum_charged_voltage_v": 14.6,
+      "asin": "B0FLPMXRZ6",
+      "nominal_voltage_v": 12.8,
+      "continuous_discharge_a": 15,
+      "terminal": "F2",
+      "rating_verified": false,
+      "peak_discharge_a": 30,
+      "peak_discharge_duration_s": 2,
+      "recommended_loaded_disconnect_v": 11.2
     },
     "pi_regulator": {
-      "output_v": 5.1,
-      "label_current_a": 5,
-      "continuous_output_verified": false,
-      "input_voltage_rating_verified": false,
-      "model": "Yahboom 6000400431"
-    },
-    "motor_regulator": {
-      "output_v": 6,
-      "label_current_a": 11,
-      "continuous_output_verified": false,
-      "input_voltage_rating_verified": false,
-      "model": "Pololu D42V110F6"
-    },
-    "peripheral_regulator": {
       "output_v": 5,
       "label_current_a": 5,
       "continuous_output_verified": false,
       "input_voltage_rating_verified": false,
-      "model": "Yahboom 6000400431"
+      "model": "Yahboom 6000400431",
+      "quantity": 1,
+      "measured_total_peak_a": null
+    },
+    "motor_regulator": {
+      "output_v": 6,
+      "label_current_a": 20,
+      "continuous_output_verified": false,
+      "input_voltage_rating_verified": false,
+      "model": "ACEIRMC B099S2VQ2Q adjustable CC/CV, verify 6V before connecting"
     },
     "motor_driver": {
-      "model": "Cytron MDD3A",
-      "quantity": 2
+      "model": "DRV8876 single-motor modules, wired in dual-input PWM mode",
+      "quantity": 4,
+      "asin": "B0GXNLPH2N",
+      "motor_supply_v": 6.0,
+      "control_logic_v": 3.3,
+      "planned_sleep_v": 5.0,
+      "seller_continuous_current_a": 1.1,
+      "nominal_peak_current_limit_a": 2.0,
+      "rating_note": "Seller ratings. Confirm board trip current and loaded temperature during hardware bring-up.",
+      "all_four_pwm_in_in_verified": false,
+      "all_four_brake_test_verified": false,
+      "thermal_test_verified": false,
+      "measured_max_continuous_a": null,
+      "measured_max_peak_a": null,
+      "current_limit_verified": false
     },
     "rails_measured_under_load": false,
     "motor_model_calibrated": false,
-    "fuse_rating_a": null
+    "fuse_rating_a": null,
+    "distribution": "Ampper B07413JWLD / Nilight 50055F / main inline fuse",
+    "branch_fuse_ratings_a": {
+      "pi_regulator": null,
+      "motor_regulator": null
+    },
+    "protection_verified": false,
+    "emergency_stop_verified": false,
+    "restart_interlock_verified": false,
+    "measured_max_sustained_input_a": null,
+    "transients_verified": false,
+    "usb_accessories": {
+      "source": "pi_usb",
+      "verified_usb_fan_limit_a": null,
+      "measured_usb_fan_peak_a": null,
+      "esp32_3v3_budget_verified": false,
+      "usb_data_and_backfeed_protection_verified": false
+    }
   },
   "planned_components": {
     "lte_gnss": {
@@ -73,16 +107,24 @@
       "enabled": false,
       "power_budget_verified": false,
       "gps_antenna_quantity": 1,
-      "lte_antenna_quantity": 1
+      "lte_antenna_quantity": 1,
+      "mount": "standalone",
+      "usb_power_blocker": "PortaPow PPUSBBP1",
+      "usb_data_and_isolation_verified": false
     },
     "motors": {
-      "model": "DFRobot FIT0489-B 6V 40 RPM",
-      "quantity": 4
+      "model": "CQRobot CQR37D12V-L 270:1 (B08ZK7978H), 6 V",
+      "quantity": 4,
+      "operating_voltage_v": 6,
+      "stall_current_a": 2.8,
+      "no_load_rpm": 20
     },
     "wheels": {
       "quantity": 4,
-      "nominal_diameter_mm": 72,
-      "model": "goBILDA Hogback 3626-0014-0072"
+      "nominal_diameter_mm": 85,
+      "model": "ShareGoo 85 mm 12 mm hex (B0CCYWG7HX)",
+      "loaded_diameter_mm": null,
+      "retention_and_load_verified": false
     },
     "imu": {
       "model": "MPU-6050 GY-521",
@@ -104,8 +146,12 @@
       "quantity": 1
     },
     "hubs": {
-      "model": "goBILDA 1309-0016-1006",
+      "model": "uxcell a19120400ux0056, 6 mm bore / 12 mm hex (B08M3W7FCN)",
       "quantity": 4
+    },
+    "usb_gps": {
+      "model": "VK-162 USB NMEA (B01EROIUEW)",
+      "quantity": 1
     }
   },
   "steering": {

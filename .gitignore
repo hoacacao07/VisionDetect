@@ -6,3 +6,5 @@ __pycache__/
 results/
 *.log
 *.pt
+# Ship only the approved detector. Keep other training weights local.
+!/Pi-Robot-Code/models/outdoor_detector_small.pt

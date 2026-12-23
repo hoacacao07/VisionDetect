@@ -1,32 +1,32 @@
 // ROBOT CONSTANTS for the ESP32. Every hardware assumption lives here.
 //
 // Motor PWM uses the calibrated feed-forward model below. Four optional
-// photo interrupters add wheel-derived travel, speed correction and stall checks.
-// Physical feedback stays off until output levels and disc calibration are known.
+// optical encoders add wheel-derived travel, speed correction and stall checks.
+// Physical feedback stays off until output levels and pulse calibration are known.
 // With feedback off, travel is explicitly a command estimate. Wheel slip and
-// single-channel direction ambiguity remain even with calibrated photo inputs.
+// single-channel direction ambiguity remain even with calibrated optical inputs.
 // Calibrate speed/duty/braking under actual load; the part name gives no curve.
 #pragma once
 #include <stdint.h>
 #include "photo_calibration.h"
 
 // The Pi reads the literal constants below. Keep both copies synchronized.
-// FIT0489-B at 40 rpm with 72 mm wheels gives about 0.151 m/s unloaded.
+// CQRobot 270:1 at 6 V and 20 rpm with 85 mm wheels gives about 0.089 m/s unloaded.
 // Replace this estimate with measured loaded performance before driving.
 constexpr float MIN_DUTY = 0.40f;                // MUST CALIBRATE.
-constexpr float SPEED_AT_FULL_DUTY_MPS = 0.15f;  // MUST CALIBRATE.
+constexpr float SPEED_AT_FULL_DUTY_MPS = 0.0890f;  // MUST CALIBRATE.
 // Flip if a side drives backwards when commanded forward.
 constexpr bool LEFT_MOTOR_INVERT = false;
 constexpr bool RIGHT_MOTOR_INVERT = false;
 
 // ---- Speed limits and ramp ---------------------------------------------------
-constexpr float MAX_SPEED_MPS = 0.15f;        // Any command is clamped to this.
+constexpr float MAX_SPEED_MPS = 0.075f;        // Any command is clamped to this.
 constexpr float COMMAND_SANITY_MPS = 3.0f;   // Larger values = malformed line.
 constexpr float MAX_ACCEL_MPS2 = 0.6f;       // Firmware ramp; the Pi ramps gentler.
 constexpr float MAX_DECEL_MPS2 = 1.2f;
 
 // ---- Heading hold (gyro) -----------------------------------------------------
-// When photo feedback is disabled, the sides are not speed-matched, so the robot would
+// When optical feedback is disabled, the sides are not speed-matched, so the robot would
 // curve. While both sides are asked for the same forward speed, the gyro
 // heading at the start of the move is held by speeding one side up and slowing
 // the other. Set HEADING_HOLD_MPS_PER_DEG to 0 to disable.
@@ -34,7 +34,7 @@ constexpr float HEADING_HOLD_MPS_PER_DEG = 0.01f;    // Correction per degree of
 constexpr float HEADING_HOLD_MAX_MPS = 0.05f;        // Largest per-side correction.
 
 // ---- PWM (LEDC) -------------------------------------------------------------
-constexpr uint32_t PWM_FREQUENCY_HZ = 1000;  // MDD3A input PWM.
+constexpr uint32_t PWM_FREQUENCY_HZ = 1000;  // DRV8876: select PWM (IN/IN), never independent half-bridge mode.
 constexpr uint8_t PWM_RESOLUTION_BITS = 10;
 constexpr uint8_t PWM_CHANNEL_LEFT = 0;      // Used on Arduino-ESP32 2.x only.
 constexpr uint8_t PWM_CHANNEL_RIGHT = 2;
@@ -70,9 +70,10 @@ constexpr uint32_t CONTROL_PERIOD_MS = 20;         // 50 Hz motor update.
 constexpr uint32_t TELEMETRY_PERIOD_MS = 50;       // 20 Hz to the Pi.
 constexpr size_t MAX_LINE_LENGTH = 80;
 
-// ---- Four single-channel wheel photo interrupters --------------------------
-// Physical defaults remain uncalibrated. Build overrides below are used ONLY by
-// the Webots host build; never copy simulated slot counts into physical calibration.
+// ---- Four single-channel optical wheel encoders -----------------------
+// DKARDU LM393 discs: 20 rising edges per turn is an example only.
+// Count one full wheel revolution on each channel before setting the build flags.
+// Verify the received edge count and loaded rolling diameter before enabling feedback.
 #ifndef VISION_PHOTO_FEEDBACK_ENABLED
 #define VISION_PHOTO_FEEDBACK_ENABLED 0
 #endif
@@ -80,18 +81,20 @@ constexpr size_t MAX_LINE_LENGTH = 80;
 #define VISION_PHOTO_PULSES_PER_REVOLUTION 0
 #endif
 #ifndef VISION_WHEEL_DIAMETER_M
-#define VISION_WHEEL_DIAMETER_M 0.072f
+#define VISION_WHEEL_DIAMETER_M 0.085f
 #endif
 // Non-literal macro-backed constants are intentionally not parsed by Python's
 // legacy load_firmware_constants; the host build reads these same definitions.
 static constexpr bool PHOTO_FEEDBACK_ENABLED = VISION_PHOTO_FEEDBACK_ENABLED;
 static constexpr float PHOTO_PULSES_PER_REVOLUTION = VISION_PHOTO_PULSES_PER_REVOLUTION;
 static constexpr float WHEEL_DIAMETER_M = VISION_WHEEL_DIAMETER_M;
+// At 20 rpm and 20 slots, edges are roughly 150 ms apart.
+// Window and stall timings are initial bench settings, not current limits.
 constexpr uint32_t PHOTO_MINIMUM_EDGE_INTERVAL_US = 100;
-constexpr uint32_t PHOTO_SPEED_WINDOW_MS = 400;
-constexpr uint32_t PHOTO_STALL_TIMEOUT_MS = 2000;
-constexpr float PHOTO_SPEED_KP = 0.30f;          // Bench tune after slot calibration.
-constexpr float PHOTO_MAX_CORRECTION_MPS = 0.08f;
+constexpr uint32_t PHOTO_SPEED_WINDOW_MS = 25;
+constexpr uint32_t PHOTO_STALL_TIMEOUT_MS = 750;
+constexpr float PHOTO_SPEED_KP = 0.30f;          // Bench tune after edge calibration.
+constexpr float PHOTO_MAX_CORRECTION_MPS = 0.015f;
 
 // Local emergency interlock: independent of Pi/serial/navigation timing.
 constexpr float ULTRASONIC_EMERGENCY_STOP_M = 0.30f;

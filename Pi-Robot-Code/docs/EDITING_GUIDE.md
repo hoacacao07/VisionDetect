@@ -11,7 +11,7 @@ separate laptop projects.
 ## Read the project in this order
 
 1. **`app.py`** — a small launcher that finds the source folder.
-2. **`runtime.py`** — camera-only flow; **`robot_runtime.py`** — ESP32 control and perception flow; **`delivery_robot.py` / `physical_delivery.py`** — mission and Waveshare integration.
+2. **`runtime.py`** — camera-only flow; **`robot_runtime.py`** — ESP32 control and perception flow; **`delivery_robot.py` / `physical_delivery.py`** — mission and USB GPS integration.
 3. Open the module for the part you want to change. Each has a short responsibility statement at the top.
 
 ## One responsibility per module

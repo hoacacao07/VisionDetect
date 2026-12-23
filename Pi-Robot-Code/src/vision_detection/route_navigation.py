@@ -14,6 +14,10 @@ from dataclasses import dataclass
 from itertools import count
 
 
+# Finish pivots inside a narrower angle than the one that starts them.
+PIVOT_RELEASE_RATIO = 0.33
+
+
 def wrap(angle):
     """Signed shortest angular error, in radians."""
     return (angle + math.pi) % (2 * math.pi) - math.pi
@@ -45,6 +49,9 @@ class RouteMap:
         scale = data["metres_per_pixel"]
         if not math.isfinite(scale) or scale <= 0:
             raise ValueError("Map scale must be positive")
+        lookahead = data["navigation"].get("tracking_lookahead_m", 0.75)
+        if not math.isfinite(lookahead) or lookahead <= 0:
+            raise ValueError("Tracking lookahead must be positive and finite")
         self.scale = scale
         self.origin = data["origin_pixel"]
         for node in data["nodes"]:
@@ -188,7 +195,9 @@ class RouteMap:
                 turn = abs(wrap(direction - heading))
                 # The follower pivots until the heading is inside its tolerance,
                 # then corrects the remaining angle while it drives forward.
-                seconds += length / speed + max(0.0, turn - pivot_threshold) / pivot_rate
+                seconds += length / speed
+                if turn > pivot_threshold:
+                    seconds += (turn - pivot_threshold * PIVOT_RELEASE_RATIO) / pivot_rate
                 heading = direction
             return seconds, heading
 
@@ -292,6 +301,7 @@ class RouteMission:
         self.cancel_deadline = None
         self.return_origin_segment = None
         self.clock = clock
+        self.aligning = False
 
     def _begin_route(self, destination, pose, *, returning=False):
         """Plan from the current position and heading for deliveries and returns."""
@@ -301,6 +311,7 @@ class RouteMission:
         self.destination, self.index, self.state = self.path[-1], 1, "en_route"
         self.return_origin_segment = None
         self.returning = returning
+        self.aligning = False
         self.reason = (
             "Heading to the nearest checkpoint" if self.returning
             else "Following the approved route"
@@ -455,7 +466,11 @@ class RouteMission:
         while (
             self.index < len(self.points)
             and math.dist(here, self.points[self.index])
-            <= self.config["waypoint_tolerance_m"]
+            <= (
+                self.config.get("arrival_tolerance_m", self.config["waypoint_tolerance_m"])
+                if self.index == len(self.points) - 1
+                else self.config["waypoint_tolerance_m"]
+            )
         ):
             self.index += 1
         if self.index >= len(self.points):
@@ -471,9 +486,21 @@ class RouteMission:
         if fault:
             return dict(hold, reason=fault)
         target = self.points[self.index]
-        error = wrap(math.atan2(target[1] - pose.y, target[0] - pose.x) - pose.yaw)
         cfg = self.config
-        if abs(error) > math.radians(cfg["pivot_threshold_degrees"]):
+        # On a long leg, aiming at its far endpoint barely corrects sideways
+        # drift. Steer toward a nearby point on this leg, never past a bend.
+        closest, _ = project_segment(here, self.points[self.index - 1], target)
+        ahead = math.dist(closest, target)
+        lookahead = cfg.get("tracking_lookahead_m", 0.75)
+        aim = target
+        if ahead > lookahead:
+            aim = tuple(c + (t - c) * lookahead / ahead for c, t in zip(closest, target))
+        error = wrap(math.atan2(aim[1] - pose.y, aim[0] - pose.x) - pose.yaw)
+        # Skid steering needs a decisive pivot for larger corrections. Finish
+        # alignment before driving again to prevent rapid mode changes.
+        threshold = cfg["pivot_threshold_degrees"]
+        self.aligning = abs(error) > math.radians(threshold * (PIVOT_RELEASE_RATIO if self.aligning else 1))
+        if self.aligning:
             turn = math.copysign(cfg["pivot_side_speed_mps"], error)
             return dict(
                 left_mps=-turn,

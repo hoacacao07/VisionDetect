@@ -9,10 +9,10 @@ After verifying pins, power, wheel calibration and wiring, upload with:
     pio run -t upload
 
 This folder has no simulator or editor launch tasks. The firmware reads the
-three US-100 sensors and MPU-6050, handles four optional photo interrupters,
-and drives the two Cytron MDD3A-controlled motor sides. Local ultrasonic emergency
-braking and the Pi-command watchdog remain active. Photo feedback is disabled
-until the physical discs and signal voltages are calibrated. See the Pi
+three US-100 sensors and MPU-6050, handles four external optical encoder inputs,
+and drives four DRV8876 boards in IN/IN PWM mode. Local ultrasonic emergency
+braking and the Pi-command watchdog remain active. Encoder feedback is disabled
+until the physical encoders and signal voltages are calibrated. See the Pi
 package's WIRING.md and hardware settings. No device was flashed by packaging.
 CODE_SOURCES.md identifies the framework, register-map and hardware references.
 CODE_WALKTHROUGH.md explains the full Pi/ESP32 flow; configuration paths in that

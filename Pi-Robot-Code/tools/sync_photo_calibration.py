@@ -1,6 +1,6 @@
 """Generate physical firmware calibration from the hardware manifest.
 
-Run after measuring slots per wheel revolution and verifying output levels.
+Run after measuring optical edges per wheel revolution and verifying output levels.
 This does not flash the ESP32 or enable motor power. Simulation never calls it.
 """
 
@@ -17,7 +17,10 @@ def sync():
     profile = load_hardware_profile()
     photo = profile["wheel_feedback"]
     pulses = photo["pulses_per_wheel_revolution"] or 0
-    diameter = profile["planned_components"]["wheels"]["nominal_diameter_mm"] / 1000
+    wheel = profile["planned_components"]["wheels"]
+    if photo["enabled"] and not wheel["loaded_diameter_mm"]:
+        raise ValueError("Measure loaded diameter before enabling optical feedback.")
+    diameter = (wheel["loaded_diameter_mm"] or wheel["nominal_diameter_mm"]) / 1000
     text = "// Generated from config/hardware.json. Never use simulated disc slots here.\n#pragma once\n"
     for name, value in (
         ("VISION_PHOTO_FEEDBACK_ENABLED", str(int(photo["enabled"]))),

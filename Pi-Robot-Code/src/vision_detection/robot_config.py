@@ -2,7 +2,7 @@
 
 Edit config/robot_navigation.json. Camera optics/mounting stay in the camera
 settings file (config/cameras/robot.json). The ESP32 reports travel from four
-photo interrupters when calibrated; otherwise it identifies command-based
+optical encoders when calibrated; otherwise it identifies command-based
 estimates. The Pi applies navigation policy and sends per-side speed commands.
 """
 
@@ -132,16 +132,21 @@ def check_robot_camera_calibration(distance):
     if distance.get("mode") != "ground":
         problems.append('distance.mode must be "ground" on the robot')
     calibration = distance.get("focal_calibration") or {}
-    if not calibration.get("focal_px") or not calibration.get("image_width"):
+    def measured(value):
+        return type(value) in (int, float) and math.isfinite(value)
+
+    if not all(measured(calibration.get(k)) and calibration[k] > 0
+               for k in ("focal_px", "image_width")):
         problems.append(
             "distance.focal_calibration.focal_px is not set: run "
             "tools/calibrate_camera.py --config config/cameras/robot.json ..."
         )
-    if not distance.get("camera_height_m"):
+    if not measured(distance.get("camera_height_m")) or distance["camera_height_m"] <= 0:
         problems.append(
             "distance.camera_height_m is not set (lens height above the floor)"
         )
-    if distance.get("camera_downward_tilt_degrees") is None:
+    tilt = distance.get("camera_downward_tilt_degrees")
+    if not measured(tilt) or not 0 <= tilt < 90:
         problems.append("distance.camera_downward_tilt_degrees is not set")
     if problems:
         raise ValueError(

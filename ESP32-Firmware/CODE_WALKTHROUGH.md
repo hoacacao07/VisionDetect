@@ -15,7 +15,7 @@ Opening VS Code is for editing; it starts no camera, simulator or motor.
 | Laptop VS Code | Edits these files; it has no project tasks controlling a simulation |
 
 `app.py` runs camera-only CV. `robot.py` adds the real ESP32 control loop.
-`delivery_robot.py` adds checkpoint missions and Waveshare localization to that
+`delivery_robot.py` adds checkpoint missions and USB GPS localization to that
 same physical runtime. These are launchers: the actual behavior lives under
 `src/vision_detection/`.
 The Pi's copy of `firmware/esp32_robot/include/` is reference data for validating
@@ -128,7 +128,7 @@ The delivery addition is explained in [DELIVERY_APP.md](../Pi-Robot-Code/docs/DE
 `delivery_robot.py` composes the existing runtime with `physical_delivery.py`;
 `mission_api.py` receives bounded, versioned app commands; `route_navigation.py`
 plans connected paths and requests side speeds. `sim7600_gnss.py` validates the
-Waveshare GNSS response. Final camera/ESP32 safety checks still cap or stop those
+USB GPS NMEA response. Final camera/ESP32 safety checks still cap or stop those
 requests. The app has no raw wheel-speed endpoint. Whole-body pose prediction,
 unrestricted autonomous driving and vending remain future work. Laptop scenes
 and their ground truth stay outside the shipped component source.

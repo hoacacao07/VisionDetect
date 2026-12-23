@@ -20,7 +20,7 @@
     "maximum_delivery_s": 3600
   },
   "navigation": {
-    "cruise_speed_mps": 0.15,
+    "cruise_speed_mps": 0.075,
     "stop_gap_m": 0.6,
     "resume_gap_m": 0.9,
     "slow_gap_m": 1.5,
@@ -75,7 +75,7 @@
   },
   "steering": {
     "enabled": false,
-    "pivot_speed_mps": 0.08,
+    "pivot_speed_mps": 0.065,
     "pivot_angle_degrees": 40,
     "minimum_observed_clearance_m": 0.3,
     "side_choice_margin_m": 0.05,

@@ -2,7 +2,7 @@
 
 The camera must keep a fixed height/pitch and heading on level ground. Wheel
 travel is an estimated sensor measurement, not a simulator position lookup.
-Use calibrated photo-interrupter travel when available. Physical photo feedback
+Use calibrated Hall encoder travel when available. Physical photo feedback
 is disabled until disc/voltage calibration is known; until then travel comes
 from the motor model and is labelled a command estimate. Both model error and
 wheel slip can appear as false motion of stationary objects.

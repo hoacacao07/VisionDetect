@@ -146,20 +146,27 @@ class RobotController:
         # independently verifies the full clear interval before unlatching.
         emergency_mask = getattr(link_state, "emergency_mask", 0)
         release_gap = self.policy.range_config["emergency_release_gap_m"]
+        # Report which sensor is holding the brakes, even when a clear camera
+        # would otherwise allow a restart. Missing echoes on untripped channels
+        # are expected outdoors and cannot release a different channel.
+        missing_echo = [
+            name for index, name in enumerate(("left", "center", "right"))
+            if emergency_mask & (1 << index) and not _finite(ranges[index])
+        ]
         request_release = (
             motors_enabled
             and overrides == ["esp32_ultrasonic_emergency_stop"]
             and getattr(link_state, "emergency_status_age_s", None) is not None
-            and all(
-                value >= release_gap if _finite(value) else not (emergency_mask & (1 << index))
-                for index, value in enumerate(ranges)
-            )
+            and not missing_echo
+            and all(value >= release_gap for value in ranges if _finite(value))
             and decision["state"] in ("MOVE", "SLOW")
             and not decision.get("visual_history_used")
             and not rotating
         )
         if overrides:
             decision.update(state="STOP", target_speed_mps=0.0, reason=overrides[0])
+            if missing_echo and telemetry_fresh:
+                decision["reason"] = "emergency_stop_waiting_for_" + "_and_".join(missing_echo) + "_echo"
             # A restart must again satisfy the policy's clear-hold time.
             if overrides != ["esp32_ultrasonic_emergency_stop"]:
                 self.policy.stopped, self.policy.clear_since = True, None
@@ -223,6 +230,11 @@ class RobotController:
             elif permitted and valid and turning:
                 decision.update(state="TURN", reason=route_intent["reason"])
             decision["target_speed_mps"] = (left_target + right_target) / 2
+        # The ESP32 already braked immediately. Drop any residual ramp so an
+        # R release and the C command sent in this same tick cannot restart
+        # the wheels before the Pi sees a cleared emergency mask.
+        if emergency_mask or not motors_enabled:
+            self.left_command = self.right_command = 0.0
         commands = []
         for current, wanted in (
             (self.left_command, left_target),
@@ -245,6 +257,7 @@ class RobotController:
         vision_age = now - perception["capture_time"] if perception else None
         decision.update(
             safety_overrides=overrides,
+            emergency_missing_echo=missing_echo,
             request_emergency_release=bool(request_release),
             applied_motor_speed_mps=round(self.motor_command, 3),
             applied_left_mps=round(self.left_command, 3),

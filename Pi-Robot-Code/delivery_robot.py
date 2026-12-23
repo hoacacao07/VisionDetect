@@ -1,4 +1,4 @@
-"""Physical delivery entry point: Pi camera, ESP32, Waveshare and local app.
+"""Physical delivery entry point: Pi camera, ESP32, USB GPS and local app.
 
 No Webots or fake-device imports. Default is a motor-disabled observation run.
 Use the external Windows launcher for simulation, not this physical command.

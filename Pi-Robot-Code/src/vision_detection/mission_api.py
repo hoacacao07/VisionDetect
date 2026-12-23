@@ -7,6 +7,7 @@ It has no simulated-device, world, editor or fault-injection dependencies.
 """
 
 import copy
+import hashlib
 import json
 import math
 import secrets
@@ -30,6 +31,12 @@ class MissionMailbox:
             raise ValueError("Command expiry must be positive")
         self.map, self.port, self.ttl_s = route_map, port, ttl_s
         self.camera_port = camera_port
+        # The app may have opened with a cached draft before the Pi was online.
+        # Identify geometry changes without including the revision in its own hash.
+        geometry = {k:v for k,v in route_map.data.items() if k != "route_revision"}
+        route_map.data["route_revision"] = hashlib.sha256(
+            json.dumps(geometry, sort_keys=True).encode()
+        ).hexdigest()[:16]
         # A delivery budget starts once per accepted order. Waiting at a stop,
         # retries, heartbeats and the cancel undo window never restart it.
         self.dispatched_at = None
@@ -154,6 +161,7 @@ class MissionMailbox:
             return dict(
                 copy.deepcopy(self.status),
                 map_id=self.map.data.get("map_id"),
+                route_revision=self.map.data.get("route_revision"),
                 receipts=copy.deepcopy(list(self.receipts.values())[-40:]),
                 control_snapshot_age_s=round(time.monotonic() - self.published_at, 3),
                 controller_time_s=round(self.now, 2),

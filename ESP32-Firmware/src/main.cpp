@@ -2,7 +2,7 @@
 //
 // The Raspberry Pi asks for a speed per side; this board makes it happen and
 // implements local stop mechanisms:
-//   * motor speed with optional four-photo feedback: requested speed -> PWM duty
+//   * motor speed with optional four-wheel optical feedback: requested speed -> PWM duty
 //     through the calibrated model in robot_config.h
 //   * gyro heading hold so equal left/right requests drive straight
 //   * 3 x US-100 ultrasonic (trigger/echo), fired one at a time on core 0
@@ -17,7 +17,7 @@
 //   ESP32 -> Pi   E,<ms>,<mask> reports the local sonar emergency bits.
 //   ESP32 -> Pi   F,<ms>,<mode>,<4 pulse counts>,<4 wheel speeds>,<fault mask>
 //   ESP32 -> Pi   T,<ms>,<estL_m>,<estR_m>,<rangeL_m>,<rangeC_m>,<rangeR_m>,<gyroZ_dps>,<heading_deg>
-//                 Per-side travel in metres: photo pulses when calibrated,
+//                 Per-side travel in metres: optical pulses when calibrated,
 //                 otherwise command estimates. F companion frame declares source.
 //                 Missing/out-of-range/stale values are "nan", never 0.
 //                 Lines starting with '#' are diagnostics.
@@ -31,8 +31,9 @@
 // https://github.com/espressif/arduino-esp32
 // https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html
 // https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2c.html
-// Cytron MDD3A, Table 3. Both inputs low request braking.
-// https://cdn.robotshop.com/media/c/cyt/rb-cyt-260/pdf/cytron-3a-4-16v-dual-channel-dc-motor-driver-datasheet.pdf#page=4
+// TI DRV8876 IN/IN PWM truth table: 11 brakes and 00 coasts while awake.
+// https://www.ti.com/lit/ds/symlink/drv8876.pdf
+// The board sets the current limit. Firmware does not measure winding current.
 // MPU register meanings/scaling: TDK/InvenSense RM-MPU-6000A-00 (see source index).
 // Ultrasonic pulse timing uses Arduino pulseIn(), not a third-party sonar driver:
 // https://docs.arduino.cc/language-reference/en/functions/advanced-io/pulseIn/
@@ -81,7 +82,7 @@ struct Side {
   float target;    // Requested by the Pi (m/s, signed).
   float setpoint;  // Ramped toward target.
   float applied;   // Speed the open-loop model expects right now (0 when braking).
-  float travel;    // Metres: photo-derived when enabled, otherwise model integral.
+  float travel;    // Metres: pulse-derived when enabled, otherwise model integral.
 
   // Explicit constructor: Arduino-ESP32 2.x compiles as C++11, where a struct
   // with member initializers cannot be brace-initialized as an aggregate.
@@ -93,10 +94,10 @@ struct Side {
 Side leftSide(PIN_LEFT_IN1, PIN_LEFT_IN2, PWM_CHANNEL_LEFT, LEFT_MOTOR_INVERT);
 Side rightSide(PIN_RIGHT_IN1, PIN_RIGHT_IN2, PWM_CHANNEL_RIGHT, RIGHT_MOTOR_INVERT);
 
-// Request electrical braking on this motor side; zero reported speed is a command/model state, not proof the wheel stopped.
+// DRV8876 IN/IN brakes with both inputs high. Both low coasts.
 void brake(Side &s) {
-  pwmWrite(s.in1Pin, s.channel, 0);
-  pwmWrite(s.in2Pin, s.channel + 1, 0);
+  pwmWrite(s.in1Pin, s.channel, PWM_MAX);
+  pwmWrite(s.in2Pin, s.channel + 1, PWM_MAX);
   s.applied = 0;
 }
 
@@ -130,14 +131,14 @@ void stopNow(Side &s) {
   brake(s);
 }
 
-// ======================== PHOTO INTERRUPTERS ===============================
+// ======================== HALL A INPUTS ===============================
 portMUX_TYPE photoMux = portMUX_INITIALIZER_UNLOCKED;
 PhotoWheel photoWheels[4];
-// Enable pulse-derived feedback only when the switch, disc slots and wheel diameter are valid.
+// Enable pulse-derived feedback only when the switch, optical edge count and wheel diameter are valid.
 bool photoReady() {
   return PHOTO_FEEDBACK_ENABLED && PHOTO_PULSES_PER_REVOLUTION > 0 && WHEEL_DIAMETER_M > 0;
 }
-// Convert one disc edge to tyre travel (circumference divided by slots); wheel slip remains unmeasured.
+// Convert one optical edge to tyre travel (circumference divided by edges per turn); wheel slip remains unmeasured.
 float metresPerPhotoPulse() {
   return photoReady() ? 3.14159265358979323846f * WHEEL_DIAMETER_M / PHOTO_PULSES_PER_REVOLUTION : NAN;
 }
@@ -165,13 +166,13 @@ void updatePhotos(uint32_t nowMs) {
   if (nowMs - previousMs >= PHOTO_SPEED_WINDOW_MS) {
     float seconds = (nowMs - previousMs) / 1000.0f;
     for (int i = 0; i < 4; ++i) {
-      float requested = i < 2 ? leftSide.setpoint : rightSide.setpoint;
+      float requested = i < 2 ? leftSide.applied : rightSide.applied;
       photoWheels[i].sample(nowMs, seconds, metresPerPhotoPulse(), requested, PHOTO_STALL_TIMEOUT_MS);
       if (photoWheels[i].stalled) photoFaultMask |= 1u << i;
     }
     previousMs = nowMs;
   }
-  // Both wheels on a side share MDD3A inputs, but each has independent feedback.
+  // Both wheels on a side share DRV8876 input signals, but each has independent feedback.
   leftSide.travel = (photoWheels[0].travel(metresPerPhotoPulse()) + photoWheels[1].travel(metresPerPhotoPulse())) / 2;
   rightSide.travel = (photoWheels[2].travel(metresPerPhotoPulse()) + photoWheels[3].travel(metresPerPhotoPulse())) / 2;
   portEXIT_CRITICAL(&photoMux);
@@ -191,7 +192,8 @@ void updateSide(Side &s, float dt, float correction) {
   if (s.target > s.setpoint) s.setpoint = fminf(s.target, s.setpoint + step);
   else s.setpoint = fmaxf(s.target, s.setpoint - step);
 
-  float speed = s.setpoint + correction;
+  // Feedback and heading trim must respect the configured side speed cap.
+  float speed = constrain(s.setpoint + correction, -MAX_SPEED_MPS, MAX_SPEED_MPS);
   // Stopping, or a correction that would reverse this side: hold with the brake.
   if (fabsf(s.setpoint) < 0.005f || speed * s.setpoint <= 0) {
     brake(s);
@@ -372,7 +374,8 @@ void updateImu(float dt) {
   int16_t raw;
   if (!mpuReadGyroZRaw(raw)) {
     if (++imuFailures >= IMU_MAX_CONSECUTIVE_FAILURES) {
-      gyroZDps = NAN;  // The Pi treats a missing gyro as STOP.
+      imuOk = false;  // Lost heading requires fresh stationary calibration on reboot.
+      gyroZDps = NAN;
       headingDeg = NAN;
     }
     return;
@@ -463,7 +466,7 @@ void handleLine(char *line) {
   if (!parseFloat(fields[2], left) || !parseFloat(fields[3], right)) return rejectInput();
   if (fabsf(left) > COMMAND_SANITY_MPS || fabsf(right) > COMMAND_SANITY_MPS) return rejectInput();
   // Commands received during the local emergency cannot become a queued restart.
-  if (readEmergencyMask()) return rejectInput();
+  if (!imuOk || readEmergencyMask()) return rejectInput();
   leftSide.target = constrain(left, -MAX_SPEED_MPS, MAX_SPEED_MPS);
   rightSide.target = constrain(right, -MAX_SPEED_MPS, MAX_SPEED_MPS);
   lastValidCommandMs = millis();
@@ -472,9 +475,16 @@ void handleLine(char *line) {
 
 // Accumulate bounded newline-delimited input without waiting for a whole line; reject overflow at its line boundary.
 void readSerial() {
-  while (Serial.available()) {
+  // Never let a continuously busy UART starve the local watchdog.
+  size_t budget = MAX_LINE_LENGTH + 2;
+  while (budget-- && Serial.available()) {
     char c = (char)Serial.read();
     if (c == '\r') continue;
+    if (c == '\0') {  // Reject embedded terminators instead of accepting a valid prefix.
+      lineOverflow = true;
+      rejectInput();
+      continue;
+    }
     if (c == '\n') {
       if (lineOverflow) rejectInput();
       else if (lineLength > 0) {
@@ -486,6 +496,7 @@ void readSerial() {
     } else if (lineLength < MAX_LINE_LENGTH) {
       lineBuffer[lineLength++] = c;
     } else {
+      if (!lineOverflow) rejectInput();
       lineOverflow = true;
     }
   }
@@ -513,16 +524,21 @@ void sendTelemetry(uint32_t nowMs) {
   Serial.println(line);
   // Versioned companion frame; existing T consumers remain compatible.
   // F,ms,mode,pulseFL,pulseRL,pulseFR,pulseRR,speedFL,speedRL,speedFR,speedRR,faultMask
-  // mode: 0 command estimate; 1 photo + inferred direction; 2 uncalibrated; 3 fault.
+  // mode: 0 command estimate; 1 optical + inferred direction; 2 uncalibrated; 3 fault.
   int mode = !PHOTO_FEEDBACK_ENABLED ? 0 : !photoReady() ? 2 : photoFaultMask ? 3 : 1;
   snprintf(line, sizeof(line), "F,%lu,%d", (unsigned long)nowMs, mode);
+  // Copy counters under the ISR lock. Formatting floats with the lock held
+  // could mask optical interrupts on a busy serial reporting tick.
+  uint32_t counts[4];
   portENTER_CRITICAL(&photoMux);
+  for (int i = 0; i < 4; ++i) counts[i] = photoWheels[i].pulses;
+  portEXIT_CRITICAL(&photoMux);
   for (int i = 0; i < 4; ++i) {
     size_t used = strlen(line);
-    snprintf(line + used, sizeof(line) - used, ",%lu", (unsigned long)photoWheels[i].pulses);
+    snprintf(line + used, sizeof(line) - used, ",%lu", (unsigned long)counts[i]);
   }
+  // Speeds are computed by the main loop, never mutated by an ISR.
   for (int i = 0; i < 4; ++i) appendValue(line, sizeof(line), photoReady() ? photoWheels[i].speed : NAN, 3);
-  portEXIT_CRITICAL(&photoMux);
   size_t used = strlen(line);
   snprintf(line + used, sizeof(line) - used, ",%u", photoFaultMask);
   Serial.println(line);
@@ -556,8 +572,8 @@ void setup() {
       pinMode(PIN_PHOTO_INPUT[i], INPUT);
       attachInterrupt(digitalPinToInterrupt(PIN_PHOTO_INPUT[i]), handlers[i], RISING);
     }
-    Serial.println("# four photo inputs enabled; direction is inferred, not quadrature");
-  } else Serial.println("# photo feedback disabled or uncalibrated; see F telemetry mode");
+    Serial.println("# four optical inputs enabled; direction is inferred, not quadrature");
+  } else Serial.println("# optical feedback disabled or uncalibrated; see F telemetry mode");
   Serial.println("# esp32_robot booting; keep the robot still for gyro calibration");
   imuOk = imuBegin();
   if (!imuOk) Serial.println("# imu FAILED: gyro reported as nan, the Pi will not drive");
@@ -596,6 +612,10 @@ void loop() {
     updateImu((nowMs - lastImuMs) / 1000.0f);
     lastImuMs = nowMs;
   }
+  // Recheck after a potentially delayed I2C read, before writing any PWM.
+  nowMs = millis();
+  if (commandValid && (!imuOk || readEmergencyMask() ||
+      nowMs - lastValidCommandMs >= COMMAND_TIMEOUT_MS)) rejectInput();
   if (nowMs - lastControlMs >= CONTROL_PERIOD_MS) {
     float dt = (nowMs - lastControlMs) / 1000.0f;
     lastControlMs = nowMs;

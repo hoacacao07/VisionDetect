@@ -2,51 +2,51 @@
   "files": [
     {
       "path": "CODE_SOURCES.md",
-      "sha256": "7d5167d1fa95226af575735b78fe20336f9281b753cd44a4396ce829916e2541"
+      "sha256": "4d88257c12cefb635f3dac5729235150e3b395a3c98e4a457a2512cf94babd28"
     },
     {
       "path": "CODE_WALKTHROUGH.md",
-      "sha256": "43fdd2af5d4136d548094e6fc2c20b2fa3f7a9543c26aa2cb5159b85a10b70fa"
-    },
-    {
-      "path": "include/photo_calibration.h",
-      "sha256": "b505dc9b86de5299299e9d89d16220de984728f671a31b4fef6fa27969e1c296"
-    },
-    {
-      "path": "include/photo_feedback.h",
-      "sha256": "e55360a3b231c29c22079a3d3536691e8fbbb29e5a052a36f93cb7deb5343e75"
-    },
-    {
-      "path": "include/pins.h",
-      "sha256": "47423a7de26ddcfec5939496c4da93f104d6737a914610aa662a367d41bfe06f"
-    },
-    {
-      "path": "include/robot_config.h",
-      "sha256": "a065e26c15f65cd03e29dc16d7b52a0ae30500dc01f0af27c665740b2a2addab"
+      "sha256": "4bdbcbab2db868b40044416f5f072e2514d2d65c3ad832efb4dbdb8e0394b678"
     },
     {
       "path": "LICENSE",
       "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"
     },
     {
-      "path": "platformio.ini",
-      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
-    },
-    {
       "path": "README.md",
-      "sha256": "627ef2b3bb4e5359d3fd9d180bf1a5044853ba4d2e827fd53f0b1af01b7c8482"
+      "sha256": "1c5aa580eb4cc905b29794dfe72a4ab621bc2a928f80fe8eedd96126d8b0ff8b"
     },
     {
       "path": "SOURCE_CREDITS.md",
-      "sha256": "0b3860d9fac49876d905338ed296913e549f2c05f786f0f1c1f4510fc1725ceb"
-    },
-    {
-      "path": "src/main.cpp",
-      "sha256": "c31ec5b682f296be6988690ae2684481d0db498602a6adcfe15164e12f99b9e4"
+      "sha256": "0e75f43d2973d1452f1a3b4aba00c14721e01f0acdc40297d052d6a02718f7db"
     },
     {
       "path": "THIRD_PARTY_SOFTWARE.md",
       "sha256": "c8a773848e2d4fa4a5c1a02eee566cf3317ed232d384a2c0eef4eec40499b599"
+    },
+    {
+      "path": "include/photo_calibration.h",
+      "sha256": "f0ce37d3ae57ae2310dced4206bc9d366c407afbf94f5fb647eaeec11c113042"
+    },
+    {
+      "path": "include/photo_feedback.h",
+      "sha256": "7a114f92b36e2eb444b2a3f8c22fb0008d943bfe44fcb5c5965d5a4b219c0dee"
+    },
+    {
+      "path": "include/pins.h",
+      "sha256": "537af4d748109ccf77e3e77ce23bd75e72c090942c244e810c7a35684e2278c0"
+    },
+    {
+      "path": "include/robot_config.h",
+      "sha256": "48e39feb7d4da277e19b3833df3658281d18127af97740822f6d44501aec229b"
+    },
+    {
+      "path": "platformio.ini",
+      "sha256": "e970abef5278f7460fe4a19720fccf63dbef117074ada470c1929e27a9166f78"
+    },
+    {
+      "path": "src/main.cpp",
+      "sha256": "c181135b51a1771dd10a6056b617dff9119513bb1a19c56d8399ed42e15707e0"
     }
   ],
   "external_models": []

@@ -8,6 +8,7 @@ Measure the object's actual height and box height in the same webcam image.
 
 import argparse
 import json
+import math
 from pathlib import Path
 
 if __name__ == "__main__":
@@ -34,7 +35,17 @@ if __name__ == "__main__":
         default=Path(__file__).resolve().parents[1] / "config/settings.json",
         help="Camera-specific settings file to update",
     )
+    parser.add_argument("--mount-height", type=float, help="Lens height above level ground in metres")
+    parser.add_argument("--tilt", type=float, help="Downward pitch in degrees, level is zero")
     measurements = parser.parse_args()
+    if not all(math.isfinite(x) for x in (measurements.distance, measurements.height, measurements.pixels)):
+        parser.error("Measurements must be finite")
+    if (measurements.mount_height is None) != (measurements.tilt is None):
+        parser.error("Supply both --mount-height and --tilt")
+    if measurements.mount_height is not None and not (
+            math.isfinite(measurements.mount_height) and measurements.mount_height > 0
+            and 0 <= measurements.tilt < 90):
+        parser.error("Check measured lens height and downward pitch")
     if (
         min(
             measurements.distance,
@@ -53,6 +64,9 @@ if __name__ == "__main__":
         "focal_px": measurements.distance * measurements.pixels / measurements.height,
         "image_width": measurements.width,
     }
+    if measurements.mount_height is not None:
+        config["distance"]["camera_height_m"] = measurements.mount_height
+        config["distance"]["camera_downward_tilt_degrees"] = measurements.tilt
     # Preserve other user settings. Restart the detector to load this calibration.
     config_path.write_text(json.dumps(config, indent=2) + "\n")
     print(

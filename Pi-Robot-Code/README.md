@@ -1,4 +1,4 @@
-**First restore the model at the repository root with install_model.py. See the root README.**
+**The detector weights are included. Start with [field setup](docs/FIELD_SETUP.md) and [positioning](docs/LOCALIZATION.md).**
 
 # Raspberry Pi component code
 
@@ -31,10 +31,10 @@ integration uses robot.py, config/cameras/robot.json and config/hardware.json.
 Read WIRING.md first. Physical drive readiness and calibration remain unset;
 the default robot command is a dry run, with motors held at zero. The ESP32
 retains local ultrasonic braking and a command-loss watchdog. The new
-delivery_robot.py adds the robot API, checkpoint routing and Waveshare GNSS.
+delivery_robot.py adds the robot API, checkpoint routing and USB GPS.
 The default Expo map is config/expo_delivery_map.json. See docs/DELIVERY_APP.md
 for map, heading, and localization calibration and selection of the modem port.
-Photo feedback stays disabled until measured.
+Optical encoder feedback stays disabled until measured.
 Start the integrated dry run with bash pi/start_delivery.sh. Read
 docs/HARDWARE_HANDOFF.md for every fixed component and the arrival/setup order.
 

@@ -350,6 +350,11 @@ class Esp32Link:
                 )
             ):
                 left_speed = right_speed = NAN
+            elif mode == 1:
+                # The ESP32 measures edge periods, so slow wheels remain observable
+                # even when there is no new pulse in our telemetry window.
+                left_speed = (speeds[0] + speeds[1]) / 2
+                right_speed = (speeds[2] + speeds[3]) / 2
         ranges = (
             telemetry.ranges_m
             if age <= self.maximum_range_age_s

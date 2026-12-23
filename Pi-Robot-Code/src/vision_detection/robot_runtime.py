@@ -365,6 +365,8 @@ def run_robot(
         hardware = load_hardware_profile()
         if motors_enabled:
             check_physical_drive_readiness(hardware)
+            from .hardware_profile import verify_encoder_header
+            verify_encoder_header(hardware)
             if robot.get("steering", {}).get("enabled") and not hardware.get(
                 "steering", {}
             ).get("pivot_test_verified"):

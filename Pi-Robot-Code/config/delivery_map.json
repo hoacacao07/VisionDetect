@@ -302,7 +302,7 @@
     }
   ],
   "navigation": {
-    "cruise_speed_mps": 0.15,
+    "cruise_speed_mps": 0.075,
     "pivot_side_speed_mps": 0.065,
     "pivot_threshold_degrees": 32,
     "heading_gain": 0.12,

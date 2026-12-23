@@ -10,7 +10,7 @@ redistributed as app artwork. Routing uses Dijkstra's algorithm through Python
 `heapq`. The website uses native HTML/CSS/JavaScript/SVG, with no map SDK or
 third-party fonts/scripts. No new CV training or new detector weights were added.
 
-GNSS parsing follows the [Waveshare SIM7600G-H HAT documentation](https://www.waveshare.com/wiki/SIM7600G-H_4G_HAT).
+USB GPS uses the local RMC parser in usb_gps.py. See [NMEA RMC fields](https://gpsd.gitlab.io/gpsd/NMEA.html). Survey conversion and drift checks are project code. Optional legacy GNSS parsing follows the [Waveshare SIM7600G-H HAT documentation](https://www.waveshare.com/wiki/SIM7600G-H_4G_HAT).
 The reader uses [pySerial](https://pyserial.readthedocs.io/en/latest/pyserial_api.html).
 The separate laptop website and Pi data APIs use
 [Python HTTP server](https://docs.python.org/3/library/http.server.html).
@@ -67,7 +67,7 @@ pasted into the application. Their own licenses remain in their distributions.
 | R1: Pinhole camera geometry | Focal-length and pixel/ground projection formulas; this project does not correct wide-lens distortion | [OpenCV camera model explanation](https://docs.opencv.org/4.x/d9/d0c/group__calib3d.html) |
 | R2: Pi camera specifications | Nominal lens/FOV assumptions, never measured calibration | [Raspberry Pi Camera Module 3 product brief](https://datasheets.raspberrypi.com/camera/camera-module-3-product-brief.pdf) |
 | R3: MPU-6050 registers | Gyro Z register 0x47, power/filter/range setup, signed values and sensitivity | TDK/InvenSense **RM-MPU-6000A-00, MPU-6000/MPU-6050 Register Map and Descriptions**: [legacy vendor document URL](https://invensense.tdk.com/wp-content/uploads/2015/02/MPU-6000-Register-Map.pdf), [vendor document search](https://www.invensense.tdk.com/en-us/search-result?query=6050). The old download may redirect; search the document identifier on TDK's site. |
-| R4 | Direction and braking | [Cytron MDD3A](https://cdn.robotshop.com/media/c/cyt/rb-cyt-260/pdf/cytron-3a-4-16v-dual-channel-dc-motor-driver-datasheet.pdf#page=4) |
+| R4 | Direction and braking | [TI DRV8876](https://www.ti.com/lit/ds/symlink/drv8876.pdf) |
 | R5: Ultrasonic measurement | Trigger/echo operation and pulse duration | [Adafruit US-100 product reference](https://www.adafruit.com/product/4019), [Arduino pulseIn API](https://docs.arduino.cc/language-reference/en/functions/advanced-io/pulseIn/) |
 | R6: Board input restrictions | DevKit pin choices, including input-only GPIOs and required external pull-ups | [Espressif GPIO reference](https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html) |
 | R7: CPU-only Pi setup | Install runtime wheels appropriate for the Pi, not laptop CUDA wheels | [PyTorch CPU wheel index](https://download.pytorch.org/whl/cpu), U5 official camera manual |
